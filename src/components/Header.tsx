@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { NAV_ITEMS } from '../data/siteData';
 import { HoverText } from './HoverText';
 import { RippleButton } from './RippleButton';
+import { assetUrl } from '../utils/assetUrl';
 
 export const Header: React.FC = () => {
   const { pathname } = useLocation();
@@ -23,7 +24,7 @@ export const Header: React.FC = () => {
     <>
       <header className="header">
         <Link to="/" className="header-logo" aria-label="AuraLab Home">
-          <img src="/Logo/AuraLab GoldWhite.svg" alt="AuraLab" />
+          <img src={assetUrl('Logo/AuraLab GoldWhite.svg')} alt="AuraLab" />
         </Link>
 
         <nav className="header-nav" aria-label="Primary Navigation">

@@ -9,6 +9,7 @@ import { TransparentVideo } from '../components/TransparentVideo';
 import { HeroScene3D } from '../components/HeroScene3D';
 import { ServiceShowcaseSection } from '../components/ServiceShowcaseSection';
 import { ScrollFluidTransition } from '../components/ScrollFluidTransition';
+import { assetUrl } from '../utils/assetUrl';
 import './HomePage.css';
 
 export const HomePage: React.FC = () => {
@@ -202,8 +203,8 @@ export const HomePage: React.FC = () => {
             <video
               ref={heroVideoRef}
               className="startups-hero-video"
-              src="/Hero%20Video.mp4"
-              poster="/1%20Hero%20.png"
+              src={assetUrl('Hero%20Video.mp4')}
+              poster={assetUrl('1%20Hero%20.png')}
               preload="auto"
               data-scrubbed=""
               muted
@@ -212,7 +213,7 @@ export const HomePage: React.FC = () => {
             <img
               ref={heroImgRef}
               className="startups-hero-static"
-              src="/1%20Hero%20.png"
+              src={assetUrl('1%20Hero%20.png')}
               alt="AuraLab Hero"
               decoding="async"
               fetchPriority="high"
@@ -294,7 +295,7 @@ export const HomePage: React.FC = () => {
           <div className="steps-backdrop" aria-hidden="true">
             <TransparentVideo
               className="steps-backdrop-img"
-              src="/Chittu%20Assemble.mp4"
+              src={assetUrl('Chittu%20Assemble.mp4')}
               scrollProgressRef={stepsScrollProgressRef}
             />
           </div>

@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/assetUrl';
+
 export type WorkCategory =
   | 'AI Adoption & Behaviour Change'
   | 'Enterprise AI & Copilots'
@@ -50,8 +52,8 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     attributionLine: 'Designed during my time at Microsoft',
     summary:
       'Built the ADOPT playbook, applied it to scale Copilot adoption across enterprise workflows, and evolved it into AdoptIQ.ai—an AI-powered adoption engine.',
-    image: '/IMG/Adopt_Thumb.webp',
-    fallbackImage: '/IMG/Adopt_Thumb.png',
+    image: assetUrl('IMG/Adopt_Thumb.webp'),
+    fallbackImage: assetUrl('IMG/Adopt_Thumb.png'),
     featured: true,
     externalLinks: [
       { label: 'AdoptIQ.ai', url: 'https://adoptiqai.vercel.app/' },
@@ -87,8 +89,8 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     attributionLine: 'Selected work from my Google experience',
     summary:
       'Led UX design initiatives for Cloud Security and Anthos, clarifying high-stakes security posture, risk visibility, and multi-cloud workflows.',
-    image: '/IMG/Data Security_Card.webp',
-    fallbackImage: '/IMG/Data Security_Card.png',
+    image: assetUrl('IMG/Data Security_Card.webp'),
+    fallbackImage: assetUrl('IMG/Data Security_Card.png'),
     externalLinks: [
       { label: 'Data Security Posture Mgmt', url: 'https://datasecurity-vikram.framer.website/' },
     ],
@@ -155,8 +157,8 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     attributionLine: 'Designed during my time at Microsoft',
     summary:
       'Reimagined how Communities in Viva Engage help teams achieve local goals, foster deeper connections, and drive meaningful engagement.',
-    image: '/IMG/Communities.webp',
-    fallbackImage: '/IMG/Communities.png',
+    image: assetUrl('IMG/Communities.webp'),
+    fallbackImage: assetUrl('IMG/Communities.png'),
     caseStudy: {
       overview:
         'A forward-looking exploration of how enterprise communities can evolve from passive announcement feeds into purposeful spaces for shared problem-solving and connection.',
@@ -188,8 +190,8 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     attributionLine: 'Selected work from my McKinsey experience',
     summary:
       'Redesigned the enterprise help-desk experience into a predictive, personalised self-serve journey for resolving everyday technology needs.',
-    image: '/IMG/Helpdesk_Card.webp',
-    fallbackImage: '/IMG/Helpdesk_Card.png',
+    image: assetUrl('IMG/Helpdesk_Card.webp'),
+    fallbackImage: assetUrl('IMG/Helpdesk_Card.png'),
     externalLinks: [
       {
         label: 'View Help-desk Case Study',
@@ -227,8 +229,8 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     attributionLine: 'Founder experience · Confidential context preserved',
     summary:
       'Developed a formal, confidential mechanism for giving and receiving developmental 360-degree feedback with psychological safety and clarity.',
-    image: '/IMG/feedback_Card.webp',
-    fallbackImage: '/IMG/feedback_Card.png',
+    image: assetUrl('IMG/feedback_Card.webp'),
+    fallbackImage: assetUrl('IMG/feedback_Card.png'),
     confidentialityNote:
       'Sensitive organisational details and internal data remain confidential in accordance with engagement agreements.',
     externalLinks: [
@@ -269,8 +271,8 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     attributionLine: 'Designed during my time at Microsoft',
     summary:
       'Created the Notification XD Playbook to help products proactively surface ongoing user issues and actionable recommendations at the right moment.',
-    image: '/IMG/Notification_Card.webp',
-    fallbackImage: '/IMG/Notification_Card.png',
+    image: assetUrl('IMG/Notification_Card.webp'),
+    fallbackImage: assetUrl('IMG/Notification_Card.png'),
     externalLinks: [
       {
         label: 'View Notification Playbook',

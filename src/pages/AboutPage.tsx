@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PHILOSOPHY_PRINCIPLES, PROCESS_STAGES } from '../data/aboutData';
 import { RippleButton } from '../components/RippleButton';
 import { ArrowRightSvg } from '../components/SvgIcons';
+import { assetUrl } from '../utils/assetUrl';
 import './AboutPage.css';
 
 export const AboutPage: React.FC = () => {
@@ -18,7 +19,7 @@ export const AboutPage: React.FC = () => {
           <aside className="about-portrait-wrap">
             <div className="about-portrait">
               <img
-                src="/IMG/Vikram.png"
+                src={assetUrl('IMG/Vikram.png')}
                 alt="Portrait of Vikram, Founder of AuraLab.Design"
               />
             </div>

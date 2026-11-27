@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BENEFIT_CARDS, ServiceCardItem } from '../data/siteData';
 import { clamp } from '../utils/scrollEffects';
 import { TransparentVideo } from './TransparentVideo';
+import { assetUrl } from '../utils/assetUrl';
 import './ServiceShowcaseSection.css';
 
 const ServiceMotifSvg: React.FC<{ motif: ServiceCardItem['motif'] }> = ({ motif }) => {
@@ -113,7 +114,7 @@ export const ServiceShowcaseSection: React.FC = () => {
       <div className="startups-benefits-sticky">
         <div className="startups-benefits-rocket">
           <TransparentVideo
-            src="/Chittu%20Flying.mp4"
+            src={assetUrl('Chittu%20Flying.mp4')}
             hideBottomRightCorner
           />
         </div>

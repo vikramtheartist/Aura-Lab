@@ -4,6 +4,7 @@ import { NAV_ITEMS } from '../data/siteData';
 import { HoverText } from './HoverText';
 import { RippleButton } from './RippleButton';
 import GlimmerVale from './originkit/ui/glimmer-vale';
+import { assetUrl } from '../utils/assetUrl';
 
 export const Footer: React.FC = () => {
   const footerTopRef = useRef<HTMLDivElement>(null);
@@ -75,7 +76,7 @@ export const Footer: React.FC = () => {
         <div ref={footerTopRef} className="glimmer-footer-top">
           <div className="glimmer-footer-brand">
             <Link to="/" className="glimmer-footer-logo" aria-label="AuraLab Home">
-              <img src="/Logo/AuraLab GoldWhite.svg" alt="AuraLab" />
+              <img src={assetUrl('Logo/AuraLab GoldWhite.svg')} alt="AuraLab" />
             </Link>
             <p className="glimmer-footer-tagline">
               From complex technology to products people understand, trust and adopt.

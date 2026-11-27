@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AURALAB_PRICING_SERVICES, PricingServiceOption } from '../data/siteData';
+import { assetUrl } from '../utils/assetUrl';
 import './PricingHeroExperience.css';
 
 interface PricingHeroExperienceProps {
@@ -248,7 +249,7 @@ export const PricingHeroExperience: React.FC<PricingHeroExperienceProps> = ({
       {/* Original VikramTheArtist Hero Sky Background */}
       <img
         className="vta-hero-bg-img"
-        src="/IMG/Landing_background.webp"
+        src={assetUrl('IMG/Landing_background.webp')}
         alt=""
         decoding="async"
       />
@@ -262,16 +263,16 @@ export const PricingHeroExperience: React.FC<PricingHeroExperienceProps> = ({
 
         <div className="vta-passing-cloud vta-passing-cloud-a">
           <picture>
-            <source type="image/avif" srcSet="/IMG/Clouds_3-640.avif" />
-            <source type="image/webp" srcSet="/IMG/Clouds_3-640.webp" />
-            <img src="/IMG/Clouds_3.png" alt="" decoding="async" />
+            <source type="image/avif" srcSet={assetUrl('IMG/Clouds_3-640.avif')} />
+            <source type="image/webp" srcSet={assetUrl('IMG/Clouds_3-640.webp')} />
+            <img src={assetUrl('IMG/Clouds_3.png')} alt="" decoding="async" />
           </picture>
         </div>
         <div className="vta-passing-cloud vta-passing-cloud-b">
           <picture>
-            <source type="image/avif" srcSet="/IMG/Clouds_2-540.avif" />
-            <source type="image/webp" srcSet="/IMG/Clouds_2-540.webp" />
-            <img src="/IMG/Clouds_2.png" alt="" decoding="async" />
+            <source type="image/avif" srcSet={assetUrl('IMG/Clouds_2-540.avif')} />
+            <source type="image/webp" srcSet={assetUrl('IMG/Clouds_2-540.webp')} />
+            <img src={assetUrl('IMG/Clouds_2.png')} alt="" decoding="async" />
           </picture>
         </div>
       </div>
@@ -281,16 +282,16 @@ export const PricingHeroExperience: React.FC<PricingHeroExperienceProps> = ({
         <picture>
           <source
             type="image/avif"
-            srcSet="/IMG/Astronaut_Skateboard_Light-360.avif 360w, /IMG/Astronaut_Skateboard_Light-540.avif 540w, /IMG/Astronaut_Skateboard_Light-720.avif 720w"
+            srcSet={`${assetUrl('IMG/Astronaut_Skateboard_Light-360.avif')} 360w, ${assetUrl('IMG/Astronaut_Skateboard_Light-540.avif')} 540w, ${assetUrl('IMG/Astronaut_Skateboard_Light-720.avif')} 720w`}
             sizes="clamp(220px, 28vw, 440px)"
           />
           <source
             type="image/webp"
-            srcSet="/IMG/Astronaut_Skateboard_Light-360.webp 360w, /IMG/Astronaut_Skateboard_Light-540.webp 540w, /IMG/Astronaut_Skateboard_Light-720.webp 720w"
+            srcSet={`${assetUrl('IMG/Astronaut_Skateboard_Light-360.webp')} 360w, ${assetUrl('IMG/Astronaut_Skateboard_Light-540.webp')} 540w, ${assetUrl('IMG/Astronaut_Skateboard_Light-720.webp')} 720w`}
             sizes="clamp(220px, 28vw, 440px)"
           />
           <img
-            src="/IMG/Astronaut_Skateboard_Light.png"
+            src={assetUrl('IMG/Astronaut_Skateboard_Light.png')}
             alt=""
             decoding="async"
           />
