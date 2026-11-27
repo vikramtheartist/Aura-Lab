@@ -1,0 +1,489 @@
+.vta-hero {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #eef4fb 0%, #f8fafc 46%, #fafbfd 100%);
+  color: #070e24;
+  padding: calc(var(--header) + clamp(24px, 4vh, 48px)) var(--side-padding) clamp(48px, 6vh, 72px);
+  display: flex;
+  align-items: center;
+}
+
+.vta-hero-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* =========================================================
+   Light Clouds + Passing Sky Layers
+   ========================================================= */
+.vta-clouds-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.vta-lc-layer {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  will-change: transform;
+}
+
+.vta-lc-1 {
+  top: -14%;
+  left: -8%;
+  width: min(60vw, 880px);
+  height: min(60vw, 880px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.94) 0%, rgba(255, 240, 220, 0.55) 38%, transparent 72%);
+  animation: vtaDriftA 28s ease-in-out infinite;
+}
+
+.vta-lc-2 {
+  top: 6%;
+  right: -10%;
+  width: min(50vw, 780px);
+  height: min(50vw, 780px);
+  background: radial-gradient(circle, rgba(255, 232, 204, 0.72) 0%, rgba(255, 212, 168, 0.28) 42%, transparent 74%);
+  animation: vtaDriftB 34s ease-in-out infinite;
+}
+
+.vta-lc-3 {
+  top: 42%;
+  left: -14%;
+  width: min(54vw, 800px);
+  height: min(54vw, 800px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(220, 232, 252, 0.42) 40%, transparent 74%);
+  animation: vtaDriftC 38s ease-in-out infinite;
+}
+
+.vta-lc-4 {
+  bottom: -18%;
+  left: 22%;
+  width: min(58vw, 860px);
+  height: min(58vw, 860px);
+  background: radial-gradient(circle, rgba(255, 250, 240, 0.7) 0%, rgba(224, 234, 255, 0.3) 40%, transparent 74%);
+  animation: vtaDriftB 42s ease-in-out infinite 4s;
+}
+
+.vta-passing-cloud {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  opacity: 0.76;
+  filter: drop-shadow(0 15px 30px rgba(0, 20, 50, 0.06));
+  will-change: transform;
+}
+
+.vta-passing-cloud img {
+  width: 100%;
+  height: auto;
+}
+
+.vta-passing-cloud-a {
+  top: clamp(320px, 44vh, 520px);
+  width: clamp(260px, 26vw, 420px);
+  animation: vtaCloudPass 110s linear infinite;
+}
+
+.vta-passing-cloud-b {
+  top: clamp(120px, 18vh, 240px);
+  width: clamp(220px, 22vw, 360px);
+  animation: vtaCloudPass 135s linear infinite -42s;
+}
+
+@keyframes vtaDriftA {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(40px, -10px, 0);
+  }
+}
+
+@keyframes vtaDriftB {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(-48px, 18px, 0);
+  }
+}
+
+@keyframes vtaDriftC {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(30px, 20px, 0);
+  }
+}
+
+@keyframes vtaCloudPass {
+  0% {
+    transform: translate3d(-38vw, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(125vw, 0, 0);
+  }
+}
+
+/* =========================================================
+   Skater Astronaut
+   ========================================================= */
+.vta-skater-astronaut {
+  position: absolute;
+  right: calc(clamp(16px, 5vw, 84px) + 170px);
+  top: calc(clamp(130px, 19vh, 210px) + 150px);
+  width: clamp(220px, 27vw, 430px);
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.vta-skater-astronaut img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 28px 44px rgba(15, 23, 42, 0.16));
+}
+
+/* =========================================================
+   Hero Copy & CTA (VikramTheArtist Indigo Pill)
+   ========================================================= */
+.vta-hero-inner {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 5vh, 52px);
+}
+
+.vta-hero-copy {
+  max-width: 760px;
+}
+
+.vta-hero-h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(46px, 5.4vw, 88px);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: #070e24;
+  margin-bottom: 18px;
+}
+
+.vta-hero-line {
+  display: block;
+}
+
+.vta-hero-line-muted {
+  color: #070e24;
+}
+
+.vta-hero-em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.vta-hero-sub {
+  font-family: var(--font);
+  font-size: clamp(16px, 1.3rem, 20px);
+  font-weight: 500;
+  line-height: 1.48;
+  color: #334155;
+  max-width: 42ch;
+  margin-bottom: 30px;
+}
+
+.vta-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+}
+
+.vta-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 58px;
+  background: #0a0a0d;
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding: 8px 10px 8px 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 36px -12px rgba(10, 10, 13, 0.35);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vta-btn-primary:hover {
+  background: #18181f;
+  transform: translateY(-2px);
+  box-shadow: 0 22px 42px -12px rgba(10, 10, 13, 0.45);
+}
+
+.vta-btn-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #0a0a0d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.vta-link-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #070e24;
+  transition: color 0.2s ease;
+}
+
+.vta-link-secondary span {
+  border-bottom: 1px solid rgba(7, 14, 36, 0.45);
+  padding-bottom: 2px;
+}
+
+.vta-link-secondary:hover {
+  color: #3e38f5;
+}
+
+.vta-link-secondary:hover span {
+  border-bottom-color: #3e38f5;
+}
+
+/* =========================================================
+   Secondary AI Assistant Command Bar & Suggestions
+   ========================================================= */
+.vta-ai-assistant {
+  max-width: 720px;
+  width: 100%;
+}
+
+.vta-command-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 12px 32px -6px rgba(15, 23, 42, 0.1),
+    0 2px 8px rgba(15, 23, 42, 0.04);
+  cursor: text;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vta-command-bar.focused {
+  border-color: rgba(67, 60, 247, 0.45);
+  box-shadow:
+    0 16px 36px -6px rgba(67, 60, 247, 0.18),
+    0 0 0 3px rgba(67, 60, 247, 0.08);
+}
+
+.vta-sparkle-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vta-command-bar input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: #070e24;
+}
+
+.vta-command-bar input::placeholder {
+  color: #64748b;
+}
+
+.vta-command-submit {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: #070e24;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.vta-command-submit:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.vta-command-submit:not(:disabled):hover {
+  background: #433cf7;
+}
+
+.vta-suggestion-chips {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vta-chip {
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #334155;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.vta-chip:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(67, 60, 247, 0.38);
+  color: #070e24;
+  transform: translateY(-1px);
+}
+
+.vta-recommendation-card {
+  margin-top: 16px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(67, 60, 247, 0.22);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.14);
+}
+
+.vta-rec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.vta-rec-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #433cf7;
+  margin-bottom: 4px;
+}
+
+.vta-rec-head h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #070e24;
+}
+
+.vta-rec-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #070e24;
+}
+
+.vta-rec-rationale {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #475569;
+  margin-bottom: 14px;
+}
+
+.vta-rec-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vta-rec-jump {
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #433cf7;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vta-rec-clear {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.vta-rec-clear:hover {
+  color: #070e24;
+}
+
+/* =========================================================
+   Responsive & Reduced Motion
+   ========================================================= */
+@media (max-width: 960px) {
+  .vta-skater-astronaut {
+    width: clamp(160px, 32vw, 260px);
+    top: calc(var(--header) + 12px);
+    right: 12px;
+    opacity: 0.88;
+  }
+
+  .vta-hero-copy {
+    max-width: 540px;
+  }
+}
+
+@media (max-width: 640px) {
+  .vta-skater-astronaut {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .vta-lc-layer,
+  .vta-passing-cloud {
+    animation: none;
+  }
+}

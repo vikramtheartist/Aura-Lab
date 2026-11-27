@@ -1,0 +1,65 @@
+import React, { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { getLenis, useGlobalScrollObservers } from './utils/scrollEffects';
+import { Header } from './components/Header';
+import { Footer } from './components/Footer';
+import { CustomCursor } from './components/CustomCursor';
+import { FloatingCallCTA } from './components/FloatingCallCTA';
+import { HomePage } from './pages/HomePage';
+import { ServicesPage } from './pages/ServicesPage';
+import { ServiceDetailPage } from './pages/ServiceDetailPage';
+import { PricingPage } from './pages/PricingPage';
+import { WorksPage } from './pages/WorksPage';
+import { CaseStudyPage } from './pages/CaseStudyPage';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
+import { AiAdoptionPage } from './pages/AiAdoptionPage';
+
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const lenis = getLenis();
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname]);
+  return null;
+};
+
+const AppShell: React.FC = () => {
+  useGlobalScrollObservers();
+
+  return (
+    <>
+      <ScrollToTop />
+      <CustomCursor />
+      <Header />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/:slug" element={<ServiceDetailPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/works" element={<WorksPage />} />
+        <Route path="/works/:slug" element={<CaseStudyPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/ai-adoption" element={<AiAdoptionPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+      <FloatingCallCTA />
+      <Footer />
+    </>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  );
+};
+
+export default App;

@@ -1,0 +1,52 @@
+:root {
+  font-size: 0.833333vw;
+  --black: #000000;
+  --white: #ffffff;
+  --white0: rgba(255, 255, 255, 0);
+  --grey: #B9B9C7;
+  --dark: #141414;
+  --bg-grey: #F5F5F5;
+  --bg-grey0: rgba(245, 245, 245, 0);
+  --side-padding: clamp(20px, 3.75rem, 60px);
+  --vert-padding: clamp(80px, 12.5rem, 200px);
+  --distance: clamp(80px, 12.5rem, 200px);
+  --header: 92px;
+  --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --delay: 0.1s;
+  --delay2: 0s;
+  --pink: #FF31AB;
+  --pink0: rgba(255, 49, 171, 0);
+  --yellow: #FBFF3E;
+  --block: #141414;
+  --percent: 0;
+  --telegram: #32B6F8;
+  --whatsapp: #43D56C;
+  --h: 9;
+  --v: 5;
+  --red: #ff0000;
+  --ratings: clamp(70px, 6.25rem, 100px);
+}
+
+@media (min-width: 1000px) {
+  :root {
+    --header: 110px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --side-padding: calc((100vw - 1800px) / 2);
+  }
+}
+
+@media (max-width: 1199px) {
+  :root {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 999px) {
+  :root {
+    font-size: 16px;
+  }
+}
