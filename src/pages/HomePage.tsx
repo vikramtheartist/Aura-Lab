@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -10,12 +10,14 @@ import { TransparentVideo } from '../components/TransparentVideo';
 import { HeroScene3D } from '../components/HeroScene3D';
 import { ServiceShowcaseSection } from '../components/ServiceShowcaseSection';
 import { ScrollFluidTransition } from '../components/ScrollFluidTransition';
+import { HeroPreloader } from '../components/HeroPreloader';
 import { assetUrl } from '../utils/assetUrl';
 import './HomePage.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const HomePage: React.FC = () => {
+  const [heroVideoReady, setHeroVideoReady] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const heroMediaRef = useRef<HTMLDivElement>(null);
   const heroImgRef = useRef<HTMLImageElement>(null);
@@ -41,6 +43,7 @@ export const HomePage: React.FC = () => {
     if (prefersReducedMotion || saveData) {
       videoEl.preload = 'none';
       videoEl.pause();
+      setHeroVideoReady(true);
       return;
     }
 
@@ -54,7 +57,15 @@ export const HomePage: React.FC = () => {
       if (videoEl.readyState >= 2) {
         mediaEl.classList.add('is-ready');
       }
+      if (videoEl.readyState >= 3) {
+        setHeroVideoReady(true);
+      }
     };
+
+    // Safety fallback so a stalled network never locks the user on the preloader
+    const fallbackTimer = window.setTimeout(() => {
+      setHeroVideoReady(true);
+    }, 6500);
 
     const handleLoadedMetadata = () => {
       if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
@@ -97,6 +108,7 @@ export const HomePage: React.FC = () => {
     }
     videoEl.addEventListener('loadedmetadata', handleLoadedMetadata);
     videoEl.addEventListener('canplay', markVideoReady);
+    videoEl.addEventListener('canplaythrough', markVideoReady);
     videoEl.addEventListener('seeked', handleSeeked);
 
     const applyHeroProgress = (progress: number) => {
@@ -154,12 +166,26 @@ export const HomePage: React.FC = () => {
 
     return () => {
       st.kill();
+      window.clearTimeout(fallbackTimer);
       if (seekRafId !== null) cancelAnimationFrame(seekRafId);
       videoEl.removeEventListener('loadedmetadata', handleLoadedMetadata);
       videoEl.removeEventListener('canplay', markVideoReady);
+      videoEl.removeEventListener('canplaythrough', markVideoReady);
       videoEl.removeEventListener('seeked', handleSeeked);
     };
   }, []);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    if (!heroVideoReady) {
+      html.style.overflow = 'hidden';
+    } else {
+      html.style.overflow = '';
+    }
+    return () => {
+      html.style.overflow = '';
+    };
+  }, [heroVideoReady]);
 
   useEffect(() => {
     const stepsEl = stepsRef.current;
@@ -280,6 +306,7 @@ export const HomePage: React.FC = () => {
 
   return (
     <main>
+      <HeroPreloader ready={heroVideoReady} />
       {/* 1. Hero */}
       <section ref={heroRef} className="startups-hero">
         <div className="startups-hero-sticky">

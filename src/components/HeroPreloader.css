@@ -1,0 +1,283 @@
+.hero-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+  background: #dffc53;
+  color: #0e1116;
+  opacity: 1;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+}
+
+.hero-preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hero-preloader-stage {
+  width: clamp(180px, 34vw, 320px);
+  max-width: 100%;
+}
+
+.hero-preloader-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hero-preloader-stage .sk {
+  fill: none;
+  stroke: #0e1116;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.hero-preloader-stage .sk.one {
+  stroke-width: 0.34;
+}
+
+.hero-preloader-stage .sk.two {
+  stroke-width: 0.22;
+  stroke-opacity: 0.55;
+}
+
+.hero-preloader-stage .a-fill {
+  fill: #0e1116;
+  opacity: 0;
+}
+
+.hero-preloader-stage .spark {
+  fill: #ffffff;
+  stroke: rgba(14, 17, 22, 0.28);
+  stroke-width: 0.3;
+  opacity: 0;
+  filter: drop-shadow(0 0 0.9px rgba(14, 17, 22, 0.35));
+}
+
+.hero-preloader-stage .spark-box,
+.hero-preloader-stage .spark-wrap,
+.hero-preloader-stage .spark,
+.hero-preloader-stage .glint,
+.hero-preloader-stage .halo,
+.hero-preloader-stage .shine,
+.hero-preloader-stage .ink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hero-preloader-stage .halo {
+  opacity: 0;
+  filter: url(#hero-preloader-soft);
+}
+
+.hero-preloader-stage .shine {
+  opacity: 0;
+}
+
+.hero-preloader-stage .ink {
+  fill: #0e1116;
+  transform: scale(0);
+}
+
+.hero-preloader-stage .glint {
+  fill: #ffffff;
+  stroke: rgba(14, 17, 22, 0.3);
+  stroke-width: 0.25;
+  opacity: 0;
+}
+
+.hero-preloader-stage.play .sk.one {
+  animation:
+    heroPreloaderDraw 2.1s cubic-bezier(0.55, 0, 0.3, 1) 0.2s both,
+    heroPreloaderFade 0.8s ease 2.9s forwards;
+}
+
+.hero-preloader-stage.play .sk.two {
+  animation:
+    heroPreloaderDraw 2.3s cubic-bezier(0.55, 0, 0.3, 1) 0.7s both,
+    heroPreloaderFade 0.8s ease 2.9s forwards;
+}
+
+.hero-preloader-stage.play .a-fill {
+  animation: heroPreloaderRise 1s cubic-bezier(0.2, 0.7, 0.2, 1) 2.2s both;
+}
+
+.hero-preloader-stage.play .halo {
+  animation: heroPreloaderHalo 2.2s ease 3.1s both;
+}
+
+.hero-preloader-stage.play .shine {
+  animation: heroPreloaderSweep 0.95s cubic-bezier(0.5, 0, 0.25, 1) 3.4s both;
+}
+
+.hero-preloader-stage.play .spark-box {
+  animation: heroPreloaderLand 1s cubic-bezier(0.3, 1.4, 0.4, 1) 4.15s both;
+}
+
+.hero-preloader-stage.play .spark-wrap {
+  animation: heroPreloaderAppear 1s cubic-bezier(0.2, 0.8, 0.2, 1) 3.2s both;
+}
+
+.hero-preloader-stage.play .spark {
+  animation: heroPreloaderShadowOut 0.6s ease 4.3s forwards;
+}
+
+.hero-preloader-stage.play .ink {
+  animation: heroPreloaderInkFill 0.8s cubic-bezier(0.5, 0, 0.2, 1) 4.1s forwards;
+}
+
+.hero-preloader-stage.play .glint.g1 {
+  animation: heroPreloaderGlint 1.3s ease 3.3s both;
+}
+
+.hero-preloader-stage.play .glint.g2 {
+  animation: heroPreloaderGlint 1.3s ease 3.55s both;
+}
+
+.hero-preloader-stage.play .glint.g3 {
+  animation: heroPreloaderGlint 1.3s ease 3.4s both;
+}
+
+.hero-preloader-stage.play .glint.g4 {
+  animation: heroPreloaderGlint 1.3s ease 3.7s both;
+}
+
+@keyframes heroPreloaderDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes heroPreloaderFade {
+  to {
+    stroke-opacity: 0;
+  }
+}
+
+@keyframes heroPreloaderRise {
+  from {
+    opacity: 0;
+    transform: translateY(1px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heroPreloaderAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-100deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.14) rotate(0);
+  }
+}
+
+@keyframes heroPreloaderInkFill {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes heroPreloaderShadowOut {
+  to {
+    filter: drop-shadow(0 0 0 rgba(14, 17, 22, 0));
+  }
+}
+
+@keyframes heroPreloaderHalo {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  40% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes heroPreloaderSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(0) skewX(-20deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(52px) skewX(-20deg);
+  }
+}
+
+@keyframes heroPreloaderLand {
+  0% {
+    transform: translateY(-3px) scale(1.04);
+  }
+  55% {
+    transform: translateY(0.5px) scale(0.97, 1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes heroPreloaderGlint {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-60deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(50deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-preloader {
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+  .hero-preloader-stage * {
+    animation: none !important;
+  }
+  .hero-preloader-stage .a-fill {
+    opacity: 1;
+  }
+  .hero-preloader-stage .spark {
+    opacity: 1;
+  }
+  .hero-preloader-stage .ink {
+    transform: scale(1);
+  }
+}
