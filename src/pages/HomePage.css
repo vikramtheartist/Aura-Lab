@@ -39,6 +39,12 @@
 
 .startups-hero-video {
   z-index: 1;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.startups-hero-media.is-ready .startups-hero-video {
+  opacity: 1;
 }
 
 .startups-hero-static {
@@ -74,6 +80,32 @@
   align-items: flex-start;
   max-width: min(680px, 56vw);
   pointer-events: auto;
+  will-change: transform, opacity;
+  animation: heroEditorialEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heroEditorialEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-editorial-inner {
+    animation: none;
+    will-change: auto;
+  }
+  .startups-hero-media {
+    will-change: auto;
+  }
+  .startups-hero-video {
+    display: none;
+  }
 }
 
 .hero-eyebrow-row {

@@ -1,1 +1,7 @@
 .originkit/
+node_modules/
+dist/
+backup/
+.DS_Store
+.env
+.env.*

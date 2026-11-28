@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PRIORITIES } from '../data/siteData';
 import { clamp, getLenis } from '../utils/scrollEffects';
 import { SplitText } from '../components/SplitText';
@@ -12,11 +13,14 @@ import { ScrollFluidTransition } from '../components/ScrollFluidTransition';
 import { assetUrl } from '../utils/assetUrl';
 import './HomePage.css';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export const HomePage: React.FC = () => {
   const heroRef = useRef<HTMLElement>(null);
   const heroMediaRef = useRef<HTMLDivElement>(null);
   const heroImgRef = useRef<HTMLImageElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const heroEditorialRef = useRef<HTMLDivElement>(null);
   const stepsTitleRef = useRef<HTMLElement>(null);
   const stepsRef = useRef<HTMLElement>(null);
   const stepsScrollProgressRef = useRef<number>(0);
@@ -27,62 +31,100 @@ export const HomePage: React.FC = () => {
     const mediaEl = heroMediaRef.current;
     const imgEl = heroImgRef.current;
     const videoEl = heroVideoRef.current;
-    if (!heroEl || !mediaEl || !imgEl || !videoEl) return;
+    const editorialEl = heroEditorialRef.current;
+    if (!heroEl || !mediaEl || !imgEl || !videoEl || !editorialEl) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const saveData = Boolean(connection?.saveData);
 
-    let targetProgress = 0;
-    let smoothedProgress = 0;
+    if (prefersReducedMotion || saveData) {
+      videoEl.preload = 'none';
+      videoEl.pause();
+      return;
+    }
+
     let videoDuration = Number.isFinite(videoEl.duration) ? videoEl.duration : 0;
+    let isHeroActive = true;
+    let pendingTime: number | null = null;
+    let seekRafId: number | null = null;
+    let lastProgress = 0;
+
+    const markVideoReady = () => {
+      if (videoEl.readyState >= 2) {
+        mediaEl.classList.add('is-ready');
+      }
+    };
 
     const handleLoadedMetadata = () => {
       if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
         videoDuration = videoEl.duration;
       }
       videoEl.pause();
+      markVideoReady();
+    };
+
+    const flushSeek = () => {
+      seekRafId = null;
+      if (!isHeroActive || pendingTime === null) return;
+      if (videoEl.readyState < 2) return;
+      if (videoEl.seeking) return;
+
+      const target = pendingTime;
+      pendingTime = null;
+      if (Math.abs(target - videoEl.currentTime) >= 0.016) {
+        videoEl.currentTime = target;
+      }
+    };
+
+    const scheduleSeek = (desiredTime: number) => {
+      pendingTime = desiredTime;
+      if (seekRafId === null && !videoEl.seeking) {
+        seekRafId = requestAnimationFrame(flushSeek);
+      }
+    };
+
+    const handleSeeked = () => {
+      if (pendingTime !== null && !videoEl.seeking && isHeroActive) {
+        if (seekRafId === null) {
+          seekRafId = requestAnimationFrame(flushSeek);
+        }
+      }
     };
 
     if (videoEl.readyState >= 1) {
       handleLoadedMetadata();
     }
     videoEl.addEventListener('loadedmetadata', handleLoadedMetadata);
+    videoEl.addEventListener('canplay', markVideoReady);
+    videoEl.addEventListener('seeked', handleSeeked);
 
-    const computeHeroTarget = () => {
-      const scrollTop = window.scrollY || window.pageYOffset;
-      const winH = window.innerHeight;
-      const runway = Math.max(1, heroEl.offsetHeight - winH);
-      targetProgress = clamp(scrollTop / runway, 0, 1);
-    };
+    const applyHeroProgress = (progress: number) => {
+      lastProgress = progress;
 
-    const tick = () => {
-      const diff = targetProgress - smoothedProgress;
-      if (Math.abs(diff) < 0.0002 && Math.abs(smoothedProgress - targetProgress) < 0.0002) {
-        if (smoothedProgress === targetProgress) return;
-        smoothedProgress = targetProgress;
-      } else {
-        const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
-        const alpha = 1 - Math.exp(-10 * dt);
-        smoothedProgress += diff * alpha;
+      // 1. Crossfade poster -> video over first 5% of scroll (only once video has a decoded frame)
+      if (videoEl.readyState >= 2) {
+        const imgFade = clamp(progress / 0.05, 0, 1);
+        const easedImgFade = 1 - Math.pow(1 - imgFade, 3);
+        imgEl.style.opacity = (1 - easedImgFade).toFixed(4);
+        imgEl.style.visibility = easedImgFade >= 0.999 ? 'hidden' : 'visible';
       }
 
-      // 1. Crossfade static hero image -> video over first 6% of scroll
-      const imgFade = clamp(smoothedProgress / 0.06, 0, 1);
-      const easedImgFade = 1 - Math.pow(1 - imgFade, 3);
-      imgEl.style.opacity = (1 - easedImgFade).toFixed(4);
-      imgEl.style.visibility = easedImgFade >= 0.999 ? 'hidden' : 'visible';
-
-      // 2. Scrub video to 100% completion by 90% of hero scroll runway
-      const videoProgress = clamp(smoothedProgress / 0.9, 0, 1);
-      if (videoDuration > 0 && videoEl.readyState >= 2 && !videoEl.seeking) {
-        const desiredTime = videoProgress * Math.max(0, videoDuration - 0.02);
-        if (Math.abs(desiredTime - videoEl.currentTime) > 0.008) {
-          videoEl.currentTime = desiredTime;
-        }
+      // 2. Scrub video smoothly across 0% -> 90% of hero scroll runway
+      if (videoDuration > 0 && videoEl.readyState >= 2) {
+        const videoProgress = clamp(progress / 0.9, 0, 1);
+        const desiredTime = videoProgress * Math.max(0, videoDuration - 0.04);
+        scheduleSeek(desiredTime);
       }
 
-      // 3. Smooth cinematic exit (90% -> 100%) right as next section arrives
-      const exitProgress = clamp((smoothedProgress - 0.9) / 0.1, 0, 1);
+      // 3. Refined editorial text exit (72% -> 96%) with subtle upward drift
+      const textExit = clamp((progress - 0.72) / 0.24, 0, 1);
+      const easedTextExit = textExit * textExit * (3 - 2 * textExit);
+      editorialEl.style.opacity = (1 - easedTextExit).toFixed(4);
+      editorialEl.style.transform = `translate3d(0, ${(-easedTextExit * 24).toFixed(2)}px, 0)`;
+
+      // 4. Cinematic media exit (88% -> 100%) right as next section arrives
+      const exitProgress = clamp((progress - 0.88) / 0.12, 0, 1);
       const easedExit = exitProgress * exitProgress * (3 - 2 * exitProgress);
       const stageOpacity = 1 - easedExit;
       const stageScale = 1 - easedExit * 0.035;
@@ -90,19 +132,32 @@ export const HomePage: React.FC = () => {
       mediaEl.style.transform = `scale3d(${stageScale.toFixed(4)}, ${stageScale.toFixed(4)}, 1)`;
     };
 
-    computeHeroTarget();
-    smoothedProgress = targetProgress;
-    tick();
+    const st = ScrollTrigger.create({
+      trigger: heroEl,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+      onUpdate: (self) => {
+        isHeroActive = true;
+        applyHeroProgress(self.progress);
+      },
+      onLeave: () => {
+        isHeroActive = false;
+      },
+      onEnterBack: () => {
+        isHeroActive = true;
+        applyHeroProgress(lastProgress);
+      },
+    });
 
-    window.addEventListener('scroll', computeHeroTarget, { passive: true });
-    window.addEventListener('resize', computeHeroTarget);
-    gsap.ticker.add(tick);
+    applyHeroProgress(st.progress);
 
     return () => {
+      st.kill();
+      if (seekRafId !== null) cancelAnimationFrame(seekRafId);
       videoEl.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      window.removeEventListener('scroll', computeHeroTarget);
-      window.removeEventListener('resize', computeHeroTarget);
-      gsap.ticker.remove(tick);
+      videoEl.removeEventListener('canplay', markVideoReady);
+      videoEl.removeEventListener('seeked', handleSeeked);
     };
   }, []);
 
@@ -142,16 +197,35 @@ export const HomePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
+    let stepsTop = 0;
+    let stepsDenom = 1;
+    let prioTop = 0;
+    let prioDenom = 1;
+    let rafId: number | null = null;
+
+    const measure = () => {
       const scrollTop = window.scrollY || window.pageYOffset;
       const winH = window.innerHeight;
+      const stepsEl = stepsRef.current;
+      if (stepsEl) {
+        stepsTop = scrollTop + stepsEl.getBoundingClientRect().top;
+        stepsDenom = Math.max(1, stepsEl.offsetHeight - winH * 0.5);
+      }
+      const prioEl = prioritiesRef.current;
+      if (prioEl) {
+        prioTop = scrollTop + prioEl.getBoundingClientRect().top;
+        prioDenom = Math.max(1, prioEl.offsetHeight - winH);
+      }
+    };
+
+    const updateSections = () => {
+      rafId = null;
+      const scrollTop = window.scrollY || window.pageYOffset;
 
       // 1. Steps progress (--percent1..3)
       const stepsEl = stepsRef.current;
       if (stepsEl) {
-        const rect = stepsEl.getBoundingClientRect();
-        const elTop = scrollTop + rect.top;
-        const p = ((scrollTop - elTop) / (stepsEl.offsetHeight - winH * 0.5)) * 4;
+        const p = ((scrollTop - stepsTop) / stepsDenom) * 4;
         const i1 = clamp(p, 0, 1);
         const i2 = clamp(p - 1, 0, 1);
         const i3 = clamp(p - 2, 0, 1);
@@ -168,10 +242,7 @@ export const HomePage: React.FC = () => {
       // 2. Priorities progress (--percent1..3 & .active1..3)
       const prioEl = prioritiesRef.current;
       if (prioEl) {
-        const rect = prioEl.getBoundingClientRect();
-        const elTop = scrollTop + rect.top;
-        const denom = Math.max(1, prioEl.offsetHeight - winH);
-        const p = ((scrollTop - elTop) / denom) * 3.6;
+        const p = ((scrollTop - prioTop) / prioDenom) * 3.6;
         const i1 = clamp(p, 0, 1);
         const i2 = clamp(p - 1, 0, 1);
         const i3 = clamp(p - 2, 0, 1);
@@ -185,12 +256,25 @@ export const HomePage: React.FC = () => {
       }
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateSections);
+      }
+    };
+
+    const onResize = () => {
+      measure();
+      updateSections();
+    };
+
+    measure();
+    updateSections();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -204,7 +288,7 @@ export const HomePage: React.FC = () => {
               ref={heroVideoRef}
               className="startups-hero-video"
               src={assetUrl('Hero%20Video.mp4')}
-              poster={assetUrl('1%20Hero%20.png')}
+              poster={assetUrl('hero-poster.jpg')}
               preload="auto"
               data-scrubbed=""
               muted
@@ -213,7 +297,7 @@ export const HomePage: React.FC = () => {
             <img
               ref={heroImgRef}
               className="startups-hero-static"
-              src={assetUrl('1%20Hero%20.png')}
+              src={assetUrl('hero-poster.jpg')}
               alt="AuraLab Hero"
               decoding="async"
               fetchPriority="high"
@@ -221,7 +305,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="hero-editorial-overlay">
-            <div className="hero-editorial-inner">
+            <div ref={heroEditorialRef} className="hero-editorial-inner">
               <div className="hero-eyebrow-row">
                 <span>PRODUCT DESIGN &amp; AI STUDIO</span>
                 <span className="hero-eyebrow-bar" aria-hidden="true" />
