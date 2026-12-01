@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://auralab.design/sitemap.xml
