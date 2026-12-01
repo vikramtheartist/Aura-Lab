@@ -258,3 +258,156 @@
   color: rgba(255, 255, 255, 0.72);
   text-transform: uppercase;
 }
+
+/* =========================================================
+   Works Editorial Header & Archive Index
+   ========================================================= */
+.works-editorial-header {
+  padding: calc(var(--header) + 28px) var(--side-padding) 24px;
+  background: #000000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.works-editorial-shell,
+.works-archive-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.works-editorial-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #DFFC53;
+  margin-bottom: 12px;
+}
+
+.works-editorial-h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(32px, 3.8vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+  margin-bottom: 12px;
+}
+
+.works-editorial-sub {
+  font-size: clamp(14px, 1.05rem, 17px);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 64ch;
+}
+
+.works-archive-index {
+  background: #070708;
+  padding: clamp(64px, 8vw, 112px) var(--side-padding);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.works-archive-head {
+  margin-bottom: clamp(28px, 3.5vw, 44px);
+}
+
+.works-archive-h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.05;
+}
+
+.works-archive-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.works-archive-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 26px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.works-archive-card:hover {
+  border-color: #DFFC53;
+  transform: translateY(-2px);
+}
+
+.works-archive-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.works-archive-card h3 {
+  font-size: 22px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.works-archive-card p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.works-archive-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #DFFC53;
+  margin-top: 4px;
+}
+
+.works-archive-services {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.works-archive-services p {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 15px;
+}
+
+.works-archive-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.works-archive-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #DFFC53;
+}
+
+@media (max-width: 767px) {
+  .works-archive-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -22,6 +22,24 @@ export const ServicesPage: React.FC = () => {
           <span className="srv-kicker-note">
             Six focused capability areas across strategy, AI, product UX, enterprise scale, branding and motion.
           </span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 14 }}>
+            <Link to="/services/product-design/" className="srv-outcome-link">
+              <span>Digital Product Design Studio</span>
+              <ArrowRightSvg size={14} />
+            </Link>
+            <Link to="/services/ai-product-design/" className="srv-outcome-link">
+              <span>AI Product &amp; UX Design</span>
+              <ArrowRightSvg size={14} />
+            </Link>
+            <Link to="/ai-adoption/" className="srv-outcome-link">
+              <span>AI Adoption by Design</span>
+              <ArrowRightSvg size={14} />
+            </Link>
+            <Link to="/locations/dubai/" className="srv-outcome-link">
+              <span>Dubai &amp; UAE Consultancy</span>
+              <ArrowRightSvg size={14} />
+            </Link>
+          </div>
         </div>
 
         <div className="srv-index-list">

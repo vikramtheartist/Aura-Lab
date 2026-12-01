@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { AURALAB_PRICING_SERVICES, PricingServiceOption } from '../data/siteData';
 import { PricingHeroExperience } from '../components/PricingHeroExperience';
 import { RippleButton } from '../components/RippleButton';
+import { SeoFaqSection } from '../components/SeoFaqSection';
+import { PRICING_FAQS } from '../seo/routeMeta';
 import './PricingPage.css';
 
 const CapabilityIcon: React.FC<{ icon: PricingServiceOption['highlights'][number]['icon'] }> = ({
@@ -222,13 +224,20 @@ export const PricingPage: React.FC = () => {
             </ul>
 
             <div className="pricing-actions">
-              <RippleButton to="/contact" className="pricing-cta-black">
+              <RippleButton to="/contact/" className="pricing-cta-black">
                 Book a call
               </RippleButton>
             </div>
           </div>
         </div>
       </section>
+
+      <SeoFaqSection
+        kicker="/ PRICING & ENGAGEMENT FAQ"
+        heading="Questions about scopes & pricing."
+        items={PRICING_FAQS}
+        theme="light"
+      />
     </main>
   );
 };

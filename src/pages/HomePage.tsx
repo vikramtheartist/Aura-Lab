@@ -11,6 +11,9 @@ import { HeroScene3D } from '../components/HeroScene3D';
 import { ServiceShowcaseSection } from '../components/ServiceShowcaseSection';
 import { ScrollFluidTransition } from '../components/ScrollFluidTransition';
 import { HeroPreloader } from '../components/HeroPreloader';
+import { SeoFaqSection } from '../components/SeoFaqSection';
+import { HOME_FAQS } from '../seo/routeMeta';
+import { ArrowRightSvg } from '../components/SvgIcons';
 import { assetUrl } from '../utils/assetUrl';
 import './HomePage.css';
 
@@ -62,10 +65,9 @@ export const HomePage: React.FC = () => {
       }
     };
 
-    // Safety fallback so a stalled network never locks the user on the preloader
     const fallbackTimer = window.setTimeout(() => {
       setHeroVideoReady(true);
-    }, 6500);
+    }, 6000);
 
     const handleLoadedMetadata = () => {
       if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
@@ -108,7 +110,6 @@ export const HomePage: React.FC = () => {
     }
     videoEl.addEventListener('loadedmetadata', handleLoadedMetadata);
     videoEl.addEventListener('canplay', markVideoReady);
-    videoEl.addEventListener('canplaythrough', markVideoReady);
     videoEl.addEventListener('seeked', handleSeeked);
 
     const applyHeroProgress = (progress: number) => {
@@ -170,22 +171,9 @@ export const HomePage: React.FC = () => {
       if (seekRafId !== null) cancelAnimationFrame(seekRafId);
       videoEl.removeEventListener('loadedmetadata', handleLoadedMetadata);
       videoEl.removeEventListener('canplay', markVideoReady);
-      videoEl.removeEventListener('canplaythrough', markVideoReady);
       videoEl.removeEventListener('seeked', handleSeeked);
     };
   }, []);
-
-  useEffect(() => {
-    const html = document.documentElement;
-    if (!heroVideoReady) {
-      html.style.overflow = 'hidden';
-    } else {
-      html.style.overflow = '';
-    }
-    return () => {
-      html.style.overflow = '';
-    };
-  }, [heroVideoReady]);
 
   useEffect(() => {
     const stepsEl = stepsRef.current;
@@ -325,7 +313,7 @@ export const HomePage: React.FC = () => {
               ref={heroImgRef}
               className="startups-hero-static"
               src={assetUrl('hero-poster.jpg')}
-              alt="AuraLab Hero"
+              alt="AuraLab.Design — Product Design and AI Innovation Studio visual"
               decoding="async"
               fetchPriority="high"
             />
@@ -345,6 +333,11 @@ export const HomePage: React.FC = () => {
                   a more <em className="hero-human-em">human</em> AI.
                 </span>
               </h1>
+
+              <p className="hero-editorial-sub">
+                We design digital products, AI experiences and enterprise workflows that make
+                technology clear, useful and adopted.
+              </p>
 
               <div className="hero-editorial-actions">
                 <RippleButton
@@ -378,7 +371,7 @@ export const HomePage: React.FC = () => {
                   </svg>
                 </RippleButton>
 
-                <Link to="/works" className="btn hero-btn-outline">
+                <Link to="/works/" className="btn hero-btn-outline">
                   <span className="hero-play-badge" aria-hidden="true">
                     <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
                       <path d="M2.5 1.8L8.2 5L2.5 8.2V1.8Z" />
@@ -415,25 +408,25 @@ export const HomePage: React.FC = () => {
           <div className="steps-content">
             <ol>
               <li>
-                <h3>Start Subscription</h3>
-                <p>Just book a call</p>
+                <h3>Diagnose &amp; Align</h3>
+                <p>Clarify product, UX and AI friction</p>
               </li>
               <li>
-                <h3>Describe the task</h3>
-                <p>Tell us what you need</p>
+                <h3>Design &amp; Prototype</h3>
+                <p>Shape intuitive workflows and interfaces</p>
               </li>
               <li>
-                <h3>Get Designs</h3>
-                <p>Start receiving drafts in 48 hrs</p>
+                <h3>Validate &amp; Adopt</h3>
+                <p>Test with users for confident launch</p>
               </li>
             </ol>
 
             <div className="links">
-              <RippleButton to="/contact" className="btn btn-restrained-outline">
+              <RippleButton to="/contact/" className="btn btn-restrained-outline">
                 Book a call
               </RippleButton>
-              <RippleButton to="/pricing" className="btn btn-restrained-outline">
-                Price
+              <RippleButton to="/pricing/" className="btn btn-restrained-outline">
+                Pricing &amp; scopes
               </RippleButton>
             </div>
           </div>
@@ -484,6 +477,95 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* 5. Studio Positioning, Capabilities & International Reach */}
+      <section className="home-studio-overview" aria-labelledby="home-studio-heading">
+        <div className="home-studio-shell">
+          <div className="home-studio-head">
+            <span className="home-studio-kicker">/ FOUNDER-LED STUDIO · AI ADOPTION BY DESIGN</span>
+            <h2 id="home-studio-heading" className="home-studio-h2">
+              From complexity to <em>confident adoption.</em>
+            </h2>
+            <p className="home-studio-lead">
+              AuraLab.Design is a founder-led Product Design and AI Innovation Studio shaped by 18+
+              years across Microsoft, Google, McKinsey &amp; Company, and Oracle. We partner with
+              ambitious startups, SaaS teams, and enterprise leaders in Dubai, the UAE, the GCC,
+              the UK, Europe, India, and worldwide.
+            </p>
+          </div>
+
+          <div className="home-studio-grid">
+            <Link to="/services/product-design/" className="home-studio-card">
+              <span className="home-studio-num">01 / DIGITAL PRODUCT DESIGN</span>
+              <h3>Product Design &amp; UX Strategy</h3>
+              <p>
+                End-to-end UX/UI design, product discovery, SaaS interfaces, enterprise workflow
+                modernization, and scalable Figma design systems.
+              </p>
+              <span className="home-studio-link">
+                Explore Product Design <ArrowRightSvg size={14} />
+              </span>
+            </Link>
+
+            <Link to="/services/ai-product-design/" className="home-studio-card">
+              <span className="home-studio-num">02 / AI EXPERIENCE DESIGN</span>
+              <h3>AI Product &amp; Copilot UX</h3>
+              <p>
+                Human-centered AI interfaces, copilot experiences, and agentic AI workflows engineered
+                for transparency, calibrated trust, and everyday usability.
+              </p>
+              <span className="home-studio-link">
+                Explore AI Product Design <ArrowRightSvg size={14} />
+              </span>
+            </Link>
+
+            <Link to="/ai-adoption/" className="home-studio-card">
+              <span className="home-studio-num">03 / SIGNATURE PERSPECTIVE</span>
+              <h3>AI Adoption by Design</h3>
+              <p>
+                Our behavioral ADOPT methodology (Aware → Desire → Open → Proficient → Transform)
+                closes the gap between AI capability and daily team habit.
+              </p>
+              <span className="home-studio-link">
+                Discover the ADOPT framework <ArrowRightSvg size={14} />
+              </span>
+            </Link>
+
+            <Link to="/locations/dubai/" className="home-studio-card">
+              <span className="home-studio-num">04 / REGIONAL &amp; GLOBAL REACH</span>
+              <h3>Dubai, UAE &amp; International Teams</h3>
+              <p>
+                Direct founder collaboration aligned with Gulf Standard Time (UTC+4) and global
+                time zones, backed by transparent engagement scopes in AED.
+              </p>
+              <span className="home-studio-link">
+                Dubai &amp; UAE studio overview <ArrowRightSvg size={14} />
+              </span>
+            </Link>
+          </div>
+
+          <div className="home-studio-footer-links">
+            <Link to="/works/" className="home-studio-pill">
+              <span>Inspect selected founder case studies</span>
+              <ArrowRightSvg size={14} />
+            </Link>
+            <Link to="/about/" className="home-studio-pill">
+              <span>Meet founder Vikram</span>
+              <ArrowRightSvg size={14} />
+            </Link>
+            <Link to="/services/" className="home-studio-pill">
+              <span>View all 6 studio capabilities</span>
+              <ArrowRightSvg size={14} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <SeoFaqSection
+        kicker="/ STUDIO FAQ"
+        heading="Questions leaders ask before starting."
+        items={HOME_FAQS}
+      />
     </main>
   );
 };

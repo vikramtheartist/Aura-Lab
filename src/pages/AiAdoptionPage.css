@@ -689,6 +689,77 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.adopt-framework-wrap {
+  margin-top: clamp(44px, 6vh, 72px);
+  padding-top: clamp(32px, 4vh, 48px);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.adopt-framework-head {
+  margin-bottom: 24px;
+}
+
+.adopt-framework-note {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 68ch;
+}
+
+.adopt-framework-note a {
+  color: #DFFC53;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.adopt-framework-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adopt-framework-card {
+  padding: 20px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.adopt-framework-letter {
+  display: inline-block;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #DFFC53;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.adopt-framework-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.adopt-framework-card p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (max-width: 1023px) {
+  .adopt-framework-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .adopt-framework-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* =========================================================
    06 — Calm Principles
    ========================================================= */

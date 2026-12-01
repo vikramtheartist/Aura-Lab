@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { PHILOSOPHY_PRINCIPLES, PROCESS_STAGES } from '../data/aboutData';
 import { RippleButton } from '../components/RippleButton';
@@ -7,9 +7,6 @@ import { assetUrl } from '../utils/assetUrl';
 import './AboutPage.css';
 
 export const AboutPage: React.FC = () => {
-  useEffect(() => {
-    document.title = 'About AuraLab.Design — Product Design & AI Innovation Studio';
-  }, []);
 
   return (
     <div className="about-page">
@@ -115,8 +112,8 @@ export const AboutPage: React.FC = () => {
                   <small>Product design &amp; leadership</small>
                 </div>
                 <div>
-                  <strong>US · Europe · India</strong>
-                  <small>International experience</small>
+                  <strong>Dubai · Europe · India · US</strong>
+                  <small>International product reach</small>
                 </div>
               </div>
             </div>
@@ -202,9 +199,18 @@ export const AboutPage: React.FC = () => {
               people who adopt it and the progress they make with it.
             </p>
             <p className="about-closing-prompt">Let&apos;s build what comes next.</p>
-            <div className="about-closing-cta">
-              <RippleButton to="/contact" className="btn about-btn-lime">
+            <div className="about-closing-cta" style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>
+              <RippleButton to="/contact/" className="btn about-btn-lime">
                 Start a conversation
+              </RippleButton>
+              <RippleButton to="/services/product-design/" className="btn btn-dark">
+                Product Design
+              </RippleButton>
+              <RippleButton to="/services/ai-product-design/" className="btn btn-dark">
+                AI Product Design
+              </RippleButton>
+              <RippleButton to="/locations/dubai/" className="btn btn-dark">
+                Dubai &amp; UAE
               </RippleButton>
             </div>
           </div>

@@ -29,7 +29,8 @@ export const Header: React.FC = () => {
 
         <nav className="header-nav" aria-label="Primary Navigation">
           {NAV_ITEMS.map((item) => {
-            const isActive = item.path === '/' ? pathname === '/' : pathname.startsWith(item.path);
+            const normPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
+            const isActive = item.path === '/' ? normPath === '/' : normPath.startsWith(item.path);
             return (
               <Link key={item.path} to={item.path} className={isActive ? 'active' : ''}>
                 <HoverText text={item.label} />
@@ -39,7 +40,7 @@ export const Header: React.FC = () => {
         </nav>
 
         <div className="header-right">
-          <RippleButton to="/contact" className="btn btn-white header-talk">
+          <RippleButton to="/contact/" className="btn btn-white header-talk">
             Let&apos;s talk
           </RippleButton>
 
@@ -66,7 +67,7 @@ export const Header: React.FC = () => {
         </div>
 
         <div style={{ marginTop: 32 }}>
-          <RippleButton to="/contact" className="btn btn-white" onClick={() => setMenuOpen(false)}>
+          <RippleButton to="/contact/" className="btn btn-white" onClick={() => setMenuOpen(false)}>
             Let&apos;s talk
           </RippleButton>
         </div>

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { RippleButton } from '../components/RippleButton';
 import { ArrowRightSvg } from '../components/SvgIcons';
 import './ContactPage.css';
@@ -19,10 +20,6 @@ export const ContactPage: React.FC = () => {
   const [company, setCompany] = useState('');
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    document.title = "Let's Talk — AuraLab.Design";
-  }, []);
 
   const isNameValid = name.trim().length > 0;
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -86,6 +83,13 @@ export const ContactPage: React.FC = () => {
                 Whether you&apos;re exploring an AI product, rethinking an existing experience or
                 helping your organisation move from experimentation to meaningful adoption — tell us
                 what you&apos;re working on.
+              </p>
+              <p className="cnt-intro-sub" style={{ marginTop: 12, fontSize: 14, opacity: 0.78 }}>
+                International founder-led consultancy serving teams in{' '}
+                <Link to="/locations/dubai/" style={{ color: '#d7ff32', textDecoration: 'underline' }}>
+                  Dubai &amp; the UAE
+                </Link>
+                , GCC, UK, Europe, India, and worldwide.
               </p>
             </div>
           </div>

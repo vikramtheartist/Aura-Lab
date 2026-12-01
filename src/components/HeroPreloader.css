@@ -7,8 +7,8 @@
   justify-content: center;
   padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px))
     max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
-  background: #dffc53;
-  color: #0e1116;
+  background: #000000;
+  color: #dffc53;
   opacity: 1;
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
 }
@@ -20,7 +20,7 @@
 }
 
 .hero-preloader-stage {
-  width: clamp(180px, 34vw, 320px);
+  width: clamp(32px, 6vw, 56px);
   max-width: 100%;
 }
 
@@ -33,7 +33,7 @@
 
 .hero-preloader-stage .sk {
   fill: none;
-  stroke: #0e1116;
+  stroke: #dffc53;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -46,20 +46,20 @@
 
 .hero-preloader-stage .sk.two {
   stroke-width: 0.22;
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.65;
 }
 
 .hero-preloader-stage .a-fill {
-  fill: #0e1116;
+  fill: #dffc53;
   opacity: 0;
 }
 
 .hero-preloader-stage .spark {
   fill: #ffffff;
-  stroke: rgba(14, 17, 22, 0.28);
+  stroke: rgba(223, 252, 83, 0.38);
   stroke-width: 0.3;
   opacity: 0;
-  filter: drop-shadow(0 0 0.9px rgba(14, 17, 22, 0.35));
+  filter: drop-shadow(0 0 1.4px rgba(223, 252, 83, 0.55));
 }
 
 .hero-preloader-stage .spark-box,
@@ -83,13 +83,13 @@
 }
 
 .hero-preloader-stage .ink {
-  fill: #0e1116;
+  fill: #dffc53;
   transform: scale(0);
 }
 
 .hero-preloader-stage .glint {
   fill: #ffffff;
-  stroke: rgba(14, 17, 22, 0.3);
+  stroke: rgba(223, 252, 83, 0.4);
   stroke-width: 0.25;
   opacity: 0;
 }
@@ -201,7 +201,7 @@
 
 @keyframes heroPreloaderShadowOut {
   to {
-    filter: drop-shadow(0 0 0 rgba(14, 17, 22, 0));
+    filter: drop-shadow(0 0 0 rgba(223, 252, 83, 0));
   }
 }
 

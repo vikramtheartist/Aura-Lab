@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { NAV_ITEMS } from '../data/siteData';
+import { FOOTER_LINK_GROUPS } from '../data/siteData';
 import { HoverText } from './HoverText';
 import { RippleButton } from './RippleButton';
 import GlimmerVale from './originkit/ui/glimmer-vale';
@@ -76,31 +76,39 @@ export const Footer: React.FC = () => {
         <div ref={footerTopRef} className="glimmer-footer-top">
           <div className="glimmer-footer-brand">
             <Link to="/" className="glimmer-footer-logo" aria-label="AuraLab Home">
-              <img src={assetUrl('Logo/AuraLab GoldWhite.svg')} alt="AuraLab" />
+              <img src={assetUrl('Logo/AuraLab GoldWhite.svg')} alt="AuraLab.Design" />
             </Link>
             <p className="glimmer-footer-tagline">
-              From complex technology to products people understand, trust and adopt.
+              Founder-led Product Design &amp; AI Innovation Studio. From complexity to confident
+              adoption — serving Dubai, UAE, GCC, Europe, India, and worldwide.
             </p>
           </div>
 
           <div className="glimmer-footer-nav-wrap">
-            <nav className="glimmer-footer-nav" aria-label="Footer Navigation">
-              {NAV_ITEMS.map((item) => (
-                <Link key={item.path} to={item.path}>
-                  <HoverText text={item.label} />
-                </Link>
+            <nav className="glimmer-footer-columns" aria-label="Footer Navigation">
+              {FOOTER_LINK_GROUPS.map((group) => (
+                <div key={group.heading} className="glimmer-footer-col">
+                  <span className="glimmer-footer-col-title">{group.heading}</span>
+                  <div className="glimmer-footer-nav">
+                    {group.links.map((item) => (
+                      <Link key={item.path} to={item.path}>
+                        <HoverText text={item.label} />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
             </nav>
 
-            <RippleButton to="/contact" className="btn btn-white">
+            <RippleButton to="/contact/" className="btn btn-white">
               Let&apos;s talk
             </RippleButton>
           </div>
         </div>
 
         <div className="glimmer-footer-bottom">
-          <span>© 2026 AURALAB.DESIGN</span>
-          <span>TERMS &amp; CONDITIONS</span>
+          <span>© 2026 AURALAB.DESIGN · PRODUCT DESIGN &amp; AI INNOVATION STUDIO</span>
+          <span>DUBAI · UAE · GCC · EUROPE · INDIA · WORLDWIDE</span>
         </div>
       </div>
     </footer>

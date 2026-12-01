@@ -1,9 +1,31 @@
 export const NAV_ITEMS = [
-  { label: 'Services', path: '/services' },
-  { label: 'Pricing', path: '/pricing' },
-  { label: 'Works', path: '/works' },
-  { label: 'AI Adoption', path: '/ai-adoption' },
-  { label: 'About us', path: '/about' },
+  { label: 'Services', path: '/services/' },
+  { label: 'Pricing', path: '/pricing/' },
+  { label: 'Works', path: '/works/' },
+  { label: 'AI Adoption', path: '/ai-adoption/' },
+  { label: 'About us', path: '/about/' },
+];
+
+export const FOOTER_LINK_GROUPS = [
+  {
+    heading: 'Capabilities',
+    links: [
+      { label: 'All Services', path: '/services/' },
+      { label: 'Product Design Studio', path: '/services/product-design/' },
+      { label: 'AI Product Design', path: '/services/ai-product-design/' },
+      { label: 'AI Adoption by Design', path: '/ai-adoption/' },
+      { label: 'Pricing & Scopes', path: '/pricing/' },
+    ],
+  },
+  {
+    heading: 'Studio & Regions',
+    links: [
+      { label: 'Selected Work', path: '/works/' },
+      { label: 'About Vikram', path: '/about/' },
+      { label: 'Dubai & UAE', path: '/locations/dubai/' },
+      { label: "Let's talk", path: '/contact/' },
+    ],
+  },
 ];
 
 export const RATINGS_LOGOS = [

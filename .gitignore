@@ -1,6 +1,7 @@
 .originkit/
 node_modules/
 dist/
+dist-ssr/
 backup/
 .DS_Store
 .env

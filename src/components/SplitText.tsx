@@ -11,9 +11,12 @@ export const SplitText: React.FC<SplitTextProps> = ({ text, className = '', as: 
   return (
     <Tag className={`js_split js_detect-scroll ${className}`}>
       {words.map((word, idx) => (
-        <span key={idx}>
-          <span style={{ ['--row' as string]: Math.floor(idx / 3) }}>{word}</span>
-        </span>
+        <React.Fragment key={idx}>
+          <span>
+            <span style={{ ['--row' as string]: Math.floor(idx / 3) }}>{word}</span>
+          </span>
+          {idx < words.length - 1 ? ' ' : ''}
+        </React.Fragment>
       ))}
     </Tag>
   );

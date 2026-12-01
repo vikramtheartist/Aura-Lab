@@ -5,24 +5,43 @@ interface HeroPreloaderProps {
   ready: boolean;
 }
 
+let hasShownThisSession = false;
+
 /**
- * Fullscreen Aura Neon (#DFFC53) studio monogram preloader displayed while
- * the home hero video buffers locally.
+ * Fullscreen black & Aura Neon (#DFFC53) studio monogram preloader displayed
+ * once per page load while the home hero video buffers locally.
  */
 export const HeroPreloader: React.FC<HeroPreloaderProps> = ({ ready }) => {
-  const [unmounted, setUnmounted] = useState(false);
+  const [unmounted, setUnmounted] = useState(hasShownThisSession);
+  const [timerDone, setTimerDone] = useState(hasShownThisSession);
 
   useEffect(() => {
-    if (!ready) return;
-    const timer = window.setTimeout(() => setUnmounted(true), 700);
-    return () => window.clearTimeout(timer);
-  }, [ready]);
+    if (hasShownThisSession) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hasShownThisSession = true;
+      setTimerDone(true);
+      setUnmounted(true);
+      return;
+    }
+
+    const t = window.setTimeout(() => setTimerDone(true), 5200);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const preloaderDone = ready && timerDone;
+
+  useEffect(() => {
+    if (!preloaderDone) return;
+    hasShownThisSession = true;
+    const unmountTimer = window.setTimeout(() => setUnmounted(true), 680);
+    return () => window.clearTimeout(unmountTimer);
+  }, [preloaderDone]);
 
   if (unmounted) return null;
 
   return (
     <div
-      className={`hero-preloader${ready ? ' is-done' : ''}`}
+      className={`hero-preloader${preloaderDone ? ' is-done' : ''}`}
       role="status"
       aria-live="polite"
       aria-label="Loading AuraLab"
@@ -30,7 +49,7 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({ ready }) => {
       <div
         className="hero-preloader-stage play"
         role="img"
-        aria-label="Animated studio logo: the monogram is sketched, filled in black, then a white sparkle appears and turns black"
+        aria-label="Animated studio logo in Aura Neon on black: the monogram is sketched, filled in neon, then a white sparkle appears and turns neon"
       >
         <svg viewBox="0 0 66 65" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path

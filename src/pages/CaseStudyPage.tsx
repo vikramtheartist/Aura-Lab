@@ -22,7 +22,15 @@ export const CaseStudyPage: React.FC = () => {
     <main className="fc-page">
       <article className="fc-article">
         <div className="fc-shell">
-          <Link to="/works" className="fc-back-link">
+          <nav className="fc-breadcrumbs" aria-label="Breadcrumb" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748b', marginBottom: 16 }}>
+            <Link to="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/works/">Works</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{work.title}</span>
+          </nav>
+
+          <Link to="/works/" className="fc-back-link">
             ← Back to Selected Work
           </Link>
 
@@ -69,7 +77,10 @@ export const CaseStudyPage: React.FC = () => {
             <div className="fc-hero-media">
               <picture>
                 <source type="image/webp" srcSet={work.image} />
-                <img src={work.fallbackImage || work.image} alt={work.title} />
+                <img
+                  src={work.fallbackImage || work.image}
+                  alt={`${work.title} (${work.organisation}) — ${work.category} case study`}
+                />
               </picture>
             </div>
           )}
@@ -128,10 +139,22 @@ export const CaseStudyPage: React.FC = () => {
                   The experience behind this work informs how AuraLab approaches complex product and
                   AI adoption challenges today.
                 </p>
-                <div style={{ marginTop: 22 }}>
-                  <RippleButton to="/contact" className="btn btn-dark">
+                <div style={{ marginTop: 22, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
+                  <RippleButton to="/contact/" className="btn btn-dark">
                     Let’s shape what’s next
                   </RippleButton>
+                  <Link to="/services/ai-product-design/" className="fc-ext-link">
+                    <span>AI Product Design</span>
+                    <ArrowRightSvg size={14} />
+                  </Link>
+                  <Link to="/services/product-design/" className="fc-ext-link">
+                    <span>Digital Product Design</span>
+                    <ArrowRightSvg size={14} />
+                  </Link>
+                  <Link to="/ai-adoption/" className="fc-ext-link">
+                    <span>AI Adoption by Design</span>
+                    <ArrowRightSvg size={14} />
+                  </Link>
                 </div>
               </div>
             </section>
@@ -140,7 +163,7 @@ export const CaseStudyPage: React.FC = () => {
           <section className="fc-more">
             <div className="fc-more-head">
               <h2>More from the founder archive</h2>
-              <Link to="/works" className="fc-ext-link">
+              <Link to="/works/" className="fc-ext-link">
                 <span>View all works</span>
                 <ArrowRightSvg size={14} />
               </Link>
@@ -148,7 +171,7 @@ export const CaseStudyPage: React.FC = () => {
 
             <div className="fc-more-grid">
               {moreWorks.map((m) => (
-                <Link key={m.slug} to={`/works/${m.slug}`} className="fc-more-card">
+                <Link key={m.slug} to={`/works/${m.slug}/`} className="fc-more-card">
                   <span className="fc-attribution-badge">FOUNDER EXPERIENCE</span>
                   <h3>{m.title}</h3>
                   <p>{m.attributionLine}</p>

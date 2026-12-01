@@ -9,7 +9,7 @@ export const FloatingCallCTA: React.FC = () => {
 
   return (
     <div className="subscr-cover-link">
-      <RippleButton to="/contact" className="btn subscr-cover-pill" data-magnetic="">
+      <RippleButton to="/contact/" className="btn subscr-cover-pill" data-magnetic="">
         <span>
           Let&apos;s get on a <span className="yellow-word">call</span>
         </span>

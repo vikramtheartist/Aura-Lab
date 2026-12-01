@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FOUNDER_WORKS, FounderWorkItem } from '../data/founderWorksData';
+import { ArrowRightSvg } from '../components/SvgIcons';
 import './WorksPage.css';
 
 const THICKNESS_LAYERS = [-1.47, -0.73, 0, 0.73, 1.47];
@@ -29,7 +30,7 @@ const CardBackgroundMedia: React.FC<{ work: FounderWorkItem }> = ({ work }) => {
       <source type="image/webp" srcSet={work.image} />
       <img
         src={work.fallbackImage || work.image}
-        alt=""
+        alt={`${work.title} (${work.organisation}) — ${work.category} case study`}
         className="cyl-bg-img"
         loading="eager"
         decoding="async"
@@ -227,6 +228,19 @@ export const WorksPage: React.FC = () => {
 
   return (
     <main className="cyl-works-main">
+      <header className="works-editorial-header">
+        <div className="works-editorial-shell">
+          <span className="works-editorial-kicker">/ FOUNDER PORTFOLIO ARCHIVE</span>
+          <h1 className="works-editorial-h1">
+            Selected work across enterprise AI, product UX, and complex systems.
+          </h1>
+          <p className="works-editorial-sub">
+            Prior founder engagements by Vikram across Microsoft, Google, and McKinsey &amp;
+            Company. Scroll the 3D archive or browse the indexed case studies below.
+          </p>
+        </div>
+      </header>
+
       <section
         ref={trackRef}
         className="cyl-scroll-track"
@@ -381,6 +395,48 @@ export const WorksPage: React.FC = () => {
             ))}
           </div>
         </div>
+        </div>
+      </section>
+
+      <section className="works-archive-index" aria-labelledby="works-index-heading">
+        <div className="works-archive-shell">
+          <div className="works-archive-head">
+            <span className="works-editorial-kicker">/ COMPLETE ARCHIVE INDEX</span>
+            <h2 id="works-index-heading" className="works-archive-h2">
+              All founder case studies
+            </h2>
+          </div>
+
+          <div className="works-archive-grid">
+            {FOUNDER_WORKS.map((work) => (
+              <Link key={work.slug} to={`/works/${work.slug}/`} className="works-archive-card">
+                <div className="works-archive-card-top">
+                  <span>{work.number} · {work.organisation}</span>
+                  <span>{work.category}</span>
+                </div>
+                <h3>{work.title}</h3>
+                <p>{work.summary}</p>
+                <span className="works-archive-cta">
+                  Read case study <ArrowRightSvg size={14} />
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="works-archive-services">
+            <p>Looking to apply this experience to your current product?</p>
+            <div className="works-archive-links">
+              <Link to="/services/product-design/">
+                Digital Product Design <ArrowRightSvg size={14} />
+              </Link>
+              <Link to="/services/ai-product-design/">
+                AI Product Design <ArrowRightSvg size={14} />
+              </Link>
+              <Link to="/ai-adoption/">
+                AI Adoption by Design <ArrowRightSvg size={14} />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </main>
