@@ -16,6 +16,14 @@ export const WORK_CATEGORIES: Array<'All' | WorkCategory> = [
   'Product Strategy & Experience Design',
 ];
 
+export interface ResponsiveWorkMedia {
+  avifSrcSet: string;
+  webpSrcSet: string;
+  src: string;
+  width: number;
+  height: number;
+}
+
 export interface FounderWorkItem {
   slug: string;
   number: string;
@@ -26,6 +34,7 @@ export interface FounderWorkItem {
   summary: string;
   image?: string;
   fallbackImage?: string;
+  media?: ResponsiveWorkMedia;
   customVisual?: 'communication-plans';
   featured?: boolean;
   confidentialityNote?: string;
@@ -49,11 +58,18 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     title: 'Driving Copilot Adoption',
     category: 'AI Adoption & Behaviour Change',
     organisation: 'Microsoft',
-    attributionLine: 'Designed during my time at Microsoft',
+    attributionLine: 'FOUNDER EXPERIENCE · MICROSOFT',
     summary:
       'Built the ADOPT playbook, applied it to scale Copilot adoption across enterprise workflows, and evolved it into AdoptIQ.ai—an AI-powered adoption engine.',
     image: assetUrl('IMG/Adopt_Thumb.webp'),
-    fallbackImage: assetUrl('IMG/Adopt_Thumb.png'),
+    fallbackImage: assetUrl('IMG/Adopt_Thumb.webp'),
+    media: {
+      avifSrcSet: `${assetUrl('IMG/Adopt_Thumb-480.avif')} 480w, ${assetUrl('IMG/Adopt_Thumb-800.avif')} 800w, ${assetUrl('IMG/Adopt_Thumb-1087.avif')} 1087w`,
+      webpSrcSet: `${assetUrl('IMG/Adopt_Thumb-480.webp')} 480w, ${assetUrl('IMG/Adopt_Thumb-800.webp')} 800w, ${assetUrl('IMG/Adopt_Thumb-1087.webp')} 1087w`,
+      src: assetUrl('IMG/Adopt_Thumb.webp'),
+      width: 1087,
+      height: 1067,
+    },
     featured: true,
     externalLinks: [
       { label: 'AdoptIQ.ai', url: 'https://adoptiqai.vercel.app/' },
@@ -86,11 +102,18 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     title: 'Data Security',
     category: 'Data, Security & Complex Systems',
     organisation: 'Google',
-    attributionLine: 'Selected work from my Google experience',
+    attributionLine: 'FOUNDER EXPERIENCE · GOOGLE',
     summary:
       'Led UX design initiatives for Cloud Security and Anthos, clarifying high-stakes security posture, risk visibility, and multi-cloud workflows.',
     image: assetUrl('IMG/Data Security_Card.webp'),
-    fallbackImage: assetUrl('IMG/Data Security_Card.png'),
+    fallbackImage: assetUrl('IMG/Data Security_Card.webp'),
+    media: {
+      avifSrcSet: `${assetUrl('IMG/Data%20Security_Card-360.avif')} 360w, ${assetUrl('IMG/Data%20Security_Card-540.avif')} 540w, ${assetUrl('IMG/Data%20Security_Card-728.avif')} 728w`,
+      webpSrcSet: `${assetUrl('IMG/Data%20Security_Card-360.webp')} 360w, ${assetUrl('IMG/Data%20Security_Card-540.webp')} 540w, ${assetUrl('IMG/Data%20Security_Card-728.webp')} 728w`,
+      src: assetUrl('IMG/Data%20Security_Card.webp'),
+      width: 728,
+      height: 516,
+    },
     externalLinks: [
       { label: 'Data Security Posture Mgmt', url: 'https://datasecurity-vikram.framer.website/' },
     ],
@@ -98,9 +121,9 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
       overview:
         'Product UX leadership for Cloud Security and Anthos workflows, turning dense infrastructure signals and security posture controls into coherent, actionable experiences.',
       context:
-        'Selected work from my Google experience designing enterprise cloud and security tooling for technical practitioners and security leaders.',
+        'Undertaken during my time at Google, designing enterprise cloud and security tooling for technical practitioners and security leaders.',
       challenge:
-        'Multi-cloud environments generate overwhelming alerts and fragmented policy surfaces, making it difficult for security teams to assess exposure, prioritize risks, and act with confidence.',
+        'Multi-cloud environments generate overwhelming alerts and fragmented policy surfaces, making it difficult for security teams to assess exposure, prioritise risks, and act with confidence.',
       role:
         'Product Designer — partnered across engineering and product management to simplify complex mental models and elevate critical security decisions.',
       approach:
@@ -122,7 +145,7 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     title: 'Communication Plans',
     category: 'Collaboration & Communication',
     organisation: 'Microsoft',
-    attributionLine: 'Designed during my time at Microsoft',
+    attributionLine: 'FOUNDER EXPERIENCE · MICROSOFT',
     summary:
       'Designed a shared system for communicators, leaders, and delegates to plan, prepare, publish, and measure complex organisational communications across Microsoft 365.',
     customVisual: 'communication-plans',
@@ -154,11 +177,18 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     title: 'Viva Engage Communities',
     category: 'Collaboration & Communication',
     organisation: 'Microsoft',
-    attributionLine: 'Designed during my time at Microsoft',
+    attributionLine: 'FOUNDER EXPERIENCE · MICROSOFT',
     summary:
       'Reimagined how Communities in Viva Engage help teams achieve local goals, foster deeper connections, and drive meaningful engagement.',
     image: assetUrl('IMG/Communities.webp'),
-    fallbackImage: assetUrl('IMG/Communities.png'),
+    fallbackImage: assetUrl('IMG/Communities.webp'),
+    media: {
+      avifSrcSet: `${assetUrl('IMG/Communities-360.avif')} 360w, ${assetUrl('IMG/Communities-540.avif')} 540w, ${assetUrl('IMG/Communities-728.avif')} 728w`,
+      webpSrcSet: `${assetUrl('IMG/Communities-360.webp')} 360w, ${assetUrl('IMG/Communities-540.webp')} 540w, ${assetUrl('IMG/Communities-728.webp')} 728w`,
+      src: assetUrl('IMG/Communities.webp'),
+      width: 728,
+      height: 558,
+    },
     caseStudy: {
       overview:
         'A forward-looking exploration of how enterprise communities can evolve from passive announcement feeds into purposeful spaces for shared problem-solving and connection.',
@@ -184,17 +214,24 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
   {
     slug: 'ai-powered-helpdesk',
     number: '05',
-    title: 'AI Powered Help-desk Experience',
+    title: 'AI-Powered Help Desk Experience',
     category: 'Enterprise AI & Copilots',
     organisation: 'McKinsey & Company',
-    attributionLine: 'Selected work from my McKinsey experience',
+    attributionLine: 'FOUNDER EXPERIENCE · McKINSEY & COMPANY',
     summary:
-      'Redesigned the enterprise help-desk experience into a predictive, personalised self-serve journey for resolving everyday technology needs.',
+      'Redesigned the enterprise help desk experience into a predictive, personalised self-serve journey for resolving everyday technology needs.',
     image: assetUrl('IMG/Helpdesk_Card.webp'),
-    fallbackImage: assetUrl('IMG/Helpdesk_Card.png'),
+    fallbackImage: assetUrl('IMG/Helpdesk_Card.webp'),
+    media: {
+      avifSrcSet: `${assetUrl('IMG/Helpdesk_Card-360.avif')} 360w, ${assetUrl('IMG/Helpdesk_Card-540.avif')} 540w, ${assetUrl('IMG/Helpdesk_Card-728.avif')} 728w`,
+      webpSrcSet: `${assetUrl('IMG/Helpdesk_Card-360.webp')} 360w, ${assetUrl('IMG/Helpdesk_Card-540.webp')} 540w, ${assetUrl('IMG/Helpdesk_Card-728.webp')} 728w`,
+      src: assetUrl('IMG/Helpdesk_Card.webp'),
+      width: 728,
+      height: 540,
+    },
     externalLinks: [
       {
-        label: 'View Help-desk Case Study',
+        label: 'View Help Desk Case Study',
         url: 'https://docs.google.com/presentation/d/e/2PACX-1vQvENFUrPSpj9opoTOxY0pCLjRgFd63Jnu5Ps8BQa4SBmR6Tj_uToYbOo2EoOZS3Dj5kqW2d9gaSXrF/pub?start=false&loop=false&delayms=3000',
       },
     ],
@@ -202,7 +239,7 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
       overview:
         'A predictive, personalised self-service support experience designed to help employees resolve technology issues faster without ticket queues or guesswork.',
       context:
-        'Selected work from my McKinsey experience reimagining internal enterprise service and support workflows.',
+        'Undertaken during my time at McKinsey & Company, reimagining internal enterprise service and support workflows.',
       challenge:
         'Traditional IT help desks force users to search static knowledge bases or wait on manual ticket routing, creating frustration and lost productivity.',
       role:
@@ -226,11 +263,18 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     title: 'Feedback 360',
     category: 'Product Strategy & Experience Design',
     organisation: 'McKinsey & Company',
-    attributionLine: 'Founder experience · Confidential context preserved',
+    attributionLine: 'FOUNDER EXPERIENCE · McKINSEY & COMPANY',
     summary:
       'Developed a formal, confidential mechanism for giving and receiving developmental 360-degree feedback with psychological safety and clarity.',
     image: assetUrl('IMG/feedback_Card.webp'),
-    fallbackImage: assetUrl('IMG/feedback_Card.png'),
+    fallbackImage: assetUrl('IMG/feedback_Card.webp'),
+    media: {
+      avifSrcSet: `${assetUrl('IMG/feedback_Card-360.avif')} 360w, ${assetUrl('IMG/feedback_Card-540.avif')} 540w, ${assetUrl('IMG/feedback_Card-728.avif')} 728w`,
+      webpSrcSet: `${assetUrl('IMG/feedback_Card-360.webp')} 360w, ${assetUrl('IMG/feedback_Card-540.webp')} 540w, ${assetUrl('IMG/feedback_Card-728.webp')} 728w`,
+      src: assetUrl('IMG/feedback_Card.webp'),
+      width: 728,
+      height: 578,
+    },
     confidentialityNote:
       'Sensitive organisational details and internal data remain confidential in accordance with engagement agreements.',
     externalLinks: [
@@ -268,11 +312,18 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
     title: 'Notification Experience Design',
     category: 'Enterprise AI & Copilots',
     organisation: 'Microsoft',
-    attributionLine: 'Designed during my time at Microsoft',
+    attributionLine: 'FOUNDER EXPERIENCE · MICROSOFT',
     summary:
       'Created the Notification XD Playbook to help products proactively surface ongoing user issues and actionable recommendations at the right moment.',
     image: assetUrl('IMG/Notification_Card.webp'),
-    fallbackImage: assetUrl('IMG/Notification_Card.png'),
+    fallbackImage: assetUrl('IMG/Notification_Card.webp'),
+    media: {
+      avifSrcSet: `${assetUrl('IMG/Notification_Card-360.avif')} 360w, ${assetUrl('IMG/Notification_Card-540.avif')} 540w, ${assetUrl('IMG/Notification_Card-728.avif')} 728w`,
+      webpSrcSet: `${assetUrl('IMG/Notification_Card-360.webp')} 360w, ${assetUrl('IMG/Notification_Card-540.webp')} 540w, ${assetUrl('IMG/Notification_Card-728.webp')} 728w`,
+      src: assetUrl('IMG/Notification_Card.webp'),
+      width: 728,
+      height: 546,
+    },
     externalLinks: [
       {
         label: 'View Notification Playbook',
@@ -293,12 +344,12 @@ export const FOUNDER_WORKS: FounderWorkItem[] = [
       keyDecisions: [
         'Separated informational noise from actionable, high-value recommendations.',
         'Paired every proactive alert with a clear, low-friction resolution path.',
-        'Standardized timing and placement guidelines so guidance feels helpful rather than intrusive.',
+        'Standardised timing and placement guidelines so guidance feels helpful rather than intrusive.',
       ],
       outcome:
         'Equipped product teams with a practical playbook for designing proactive, trustworthy system communications.',
       auraLabConnection:
-        'The experience behind this work informs how AuraLab designs proactive AI nudges and behavioral cues that earn user attention.',
+        'The experience behind this work informs how AuraLab designs proactive AI nudges and behavioural cues that earn user attention.',
     },
   },
 ];
@@ -314,6 +365,6 @@ export const FOUNDER_TIMELINE = [
   },
   {
     org: 'McKinsey & Company',
-    focus: 'AI-Powered Help-desk & Confidential Developmental Systems',
+    focus: 'AI-Powered Help Desk & Confidential Developmental Systems',
   },
 ];

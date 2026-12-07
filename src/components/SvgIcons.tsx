@@ -3,7 +3,7 @@ import React from 'react';
 export const LogoSvg: React.FC<{ variant?: 'white' | 'black' }> = ({ variant = 'white' }) => {
   const fill = variant === 'black' ? '#000000' : '#ffffff';
   return (
-    <svg width="164" height="50" viewBox="0 0 164 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FANCY">
+    <svg width="164" height="50" viewBox="0 0 164 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AuraLab">
       <g clipPath="url(#fancyLogoClip)">
         <path
           fillRule="evenodd"

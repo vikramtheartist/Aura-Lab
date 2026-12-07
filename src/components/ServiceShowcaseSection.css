@@ -3,14 +3,15 @@
    ========================================================= */
 .startups-benefits {
   position: relative;
-  height: 420lvh;
-  background: var(--black);
+  z-index: 2;
+  height: 360lvh;
+  background: transparent;
   --percent: 0;
   --percent1: 0;
   --percent2: 0;
   --percent3: 0;
   --percent4: 0;
-  --percent5: 0;
+  --exit-fade: 0;
 }
 
 .startups-benefits-sticky {
@@ -30,24 +31,44 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  opacity: calc(1 - var(--percent1) * 0.65);
+  opacity: calc((1 - var(--percent1) * 0.65) * (1 - var(--exit-fade, 0)));
   transform: translate3d(0, calc(var(--percent1) * -40px), 0) scale(calc(1 - var(--percent1) * 0.06));
   transition: opacity 0.05s linear;
 }
 
 .startups-benefits-head h2 {
   font-weight: 500;
-  font-size: clamp(46px, 7.5rem, 120px);
+  font-size: clamp(32px, 7.5rem, 120px);
   line-height: 1;
-  max-width: 11ch;
+  max-width: none;
   margin-bottom: clamp(18px, 2rem, 32px);
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.72);
 }
 
-.startups-benefits-head p {
-  font-size: clamp(18px, 2.25rem, 36px);
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.72);
-  max-width: 26ch;
+.startups-benefits-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.startups-benefits-accent {
+  color: #ffffff;
+}
+
+.startups-benefits-lead {
+  font-size: clamp(18px, 2.05rem, 32px);
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 100%;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+}
+
+.startups-benefits-desc {
+  margin-top: clamp(10px, 1rem, 16px);
+  font-size: clamp(15px, 1.35rem, 20px);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+  max-width: 54ch;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
 }
 
 .service-progress-indicator {
@@ -63,30 +84,43 @@
 
 .service-progress-sep,
 .service-progress-total {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .startups-benefits-rocket {
   position: absolute;
   top: 50%;
-  left: 40%;
-  transform: translateY(-50%);
-  width: clamp(420px, 60vw, 1000px);
+  left: calc(52% + 100px);
+  width: clamp(230px, 28vw, 430px);
   z-index: 1;
   pointer-events: none;
-  opacity: 0;
-  transform: translate3d(110px, -50%, 0) scale(0.94);
-  transition:
-    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-  mask-image: radial-gradient(ellipse 76% 74% at 44% 50%, black 58%, transparent 86%);
-  -webkit-mask-image: radial-gradient(ellipse 76% 74% at 44% 50%, black 58%, transparent 86%);
-}
-
-.startups-benefits.bird-entered .startups-benefits-rocket {
   opacity: 1;
   transform: translate3d(0, -50%, 0) scale(1);
+}
+
+.startups-benefits-skater-stage {
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+.startups-benefits-skater {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78svh;
+  object-fit: contain;
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 47%, rgba(0, 0, 0, 1) 68%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 47%, rgba(0, 0, 0, 1) 68%, rgba(0, 0, 0, 0) 100%);
+}
+
+@media (min-width: 768px) and (max-width: 999px) {
+  .startups-benefits-head h2 {
+    font-size: clamp(44px, 7.2vw, 72px);
+  }
+
+  .startups-benefits-line {
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -94,6 +128,13 @@
     opacity: 1;
     transform: translate3d(0, -50%, 0);
     transition: none;
+  }
+
+  .startups-benefits-skater-stage {
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    will-change: auto;
   }
 }
 
@@ -115,123 +156,334 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(320px, 40rem, 620px);
-  min-height: clamp(340px, 32rem, 480px);
+  --card-w: clamp(340px, 36vw, 540px);
+  --card-stride: clamp(360px, 37.5vw, 565px);
+  width: var(--card-w);
   border-radius: 30px;
-  padding: clamp(26px, 3rem, 48px);
+  padding: clamp(26px, 2.75vw, 44px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+  justify-content: flex-start;
+  gap: clamp(14px, 1.35rem, 20px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   will-change: transform, opacity;
   backface-visibility: hidden;
-  --x: calc(105vw - var(--progress) * 210vw);
-  --y: calc(-50% + var(--yOffset, 0px));
-  transform: translate3d(var(--x), var(--y), 0) rotate(var(--angle));
+  --x: calc(74vw + var(--cardIdx, 0) * var(--card-stride) - var(--train-progress, 0) * (148vw + 3 * var(--card-stride)));
+  /* Align bottom plane across all 4 cards so they form a stepped ascending staircase */
+  --base-bottom: clamp(230px, 32vh, 330px);
+  transform: translate3d(calc(var(--x) - 50%),
+      calc(var(--base-bottom) - 100% + var(--arc-y, 0px)),
+      0) rotate(var(--card-rot, var(--angle))) scale(var(--card-scale, 1));
+  transform-origin: center bottom;
 }
 
-.service-card-top {
+.benefit-card.card1 {
+  min-height: clamp(360px, 44vh, 450px);
+  gap: clamp(12px, 1.1rem, 15px);
+}
+
+.benefit-card.card2 {
+  min-height: clamp(410px, 52vh, 530px);
+  gap: clamp(14px, 1.35rem, 19px);
+}
+
+.benefit-card.card3 {
+  min-height: clamp(480px, 66vh, 660px);
+  gap: clamp(18px, 1.8rem, 26px);
+}
+
+.benefit-card.card4 {
+  min-height: clamp(410px, 52vh, 530px);
+  gap: clamp(14px, 1.35rem, 19px);
+}
+
+.stage-card-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
 }
 
-.service-card-num {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.56);
-}
-
-.benefit-card-icon {
-  width: clamp(54px, 4.5rem, 72px);
-  height: clamp(54px, 4.5rem, 72px);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+.stage-card-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
   flex-shrink: 0;
 }
 
-.service-card-body h3 {
-  font-weight: 500;
-  font-size: clamp(24px, 2.5rem, 40px);
-  line-height: 1.08;
-  margin-bottom: 10px;
-}
-
-.service-card-price {
-  font-size: clamp(18px, 1.5rem, 24px);
+.stage-card-label {
   font-weight: 600;
-  color: var(--yellow);
-  margin-bottom: 12px;
+  font-size: clamp(14px, 1.05rem, 17px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.9);
 }
 
-.service-card-body p {
-  font-size: clamp(15px, 1.15rem, 19px);
-  line-height: 1.48;
-  color: rgba(255, 255, 255, 0.84);
-  margin-bottom: 18px;
+.stage-card-ruler {
+  width: 100%;
+  height: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background-image: repeating-linear-gradient(to right,
+      rgba(255, 255, 255, 0.28) 0 1px,
+      transparent 1px 18px);
+  opacity: 0.72;
 }
 
-.service-card-highlights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.service-card-highlights li {
-  padding: 6px 12px;
-  border-radius: 100px;
-  font-size: 13px;
+.stage-card-headline {
+  font-family: var(--font);
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(34px, 3.15vw, 52px);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.stage-card-emphasis {
+  font-style: italic;
+  color: #DFFC53;
+}
+
+.stage-card-capabilities {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2px;
+}
+
+.stage-card-cap-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: clamp(15px, 1.08rem, 17px);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.benefit-card.card1 .stage-card-cap-row {
+  padding: 10px 0;
+}
+
+.benefit-card.card2 .stage-card-cap-row {
+  padding: 12px 0;
+}
+
+.benefit-card.card3 .stage-card-cap-row {
+  padding: 18px 0;
+}
+
+.benefit-card.card4 .stage-card-cap-row {
+  padding: 12px 0;
+}
+
+.stage-card-cap-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.stage-card-cap-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.62);
+  flex-shrink: 0;
 }
 
 @media (max-width: 767px) {
   .startups-benefits {
-    height: auto;
-    padding: var(--vert-padding) var(--side-padding);
-  }
-  .startups-benefits-sticky {
-    position: relative;
-    height: auto;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 40px;
-  }
-  .startups-benefits-head {
+    height: 310svh;
     padding: 0;
-    opacity: 1;
-    transform: none;
+    background: var(--black);
   }
-  .startups-benefits-rocket {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-    width: 100%;
-    margin: -20px 0;
-  }
-  .startups-benefits-cards {
-    position: relative;
+
+  .startups-benefits-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: calc(var(--header) + 10px) var(--side-padding) clamp(76px, 12.5svh, 96px);
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    overflow: hidden;
   }
-  .benefit-card {
-    position: relative;
-    top: auto;
+
+  .startups-benefits-rocket {
+    position: absolute;
+    top: calc(var(--header) - 4px);
+    right: -12px;
     left: auto;
-    width: 100%;
-    min-height: auto;
+    width: min(38vw, 152px);
+    opacity: 0.36;
+    transform: none;
+    z-index: 1;
+    margin: 0;
+  }
+
+  .startups-benefits-skater {
+    max-height: 22svh;
+    animation: astronautIceGlideMobile 7.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  @keyframes astronautIceGlideMobile {
+
+    0%,
+    100% {
+      transform: translate3d(-6px, 0, 0);
+    }
+
+    50% {
+      transform: translate3d(6px, 0, 0);
+    }
+  }
+
+  .startups-benefits-head {
+    padding: 0;
+    opacity: 1 !important;
     transform: none !important;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  .startups-benefits-head h2 {
+    font-size: clamp(28px, 8.2vw, 40px);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    margin-bottom: 8px;
+    max-width: 12.5ch;
+  }
+
+  .startups-benefits-line {
+    display: inline;
+    white-space: normal;
+  }
+
+  .startups-benefits-line+.startups-benefits-line::before {
+    content: ' ';
+  }
+
+  .startups-benefits-lead {
+    font-size: clamp(14.5px, 3.8vw, 16.5px);
+    line-height: 1.38;
+    max-width: 28ch;
+  }
+
+  .startups-benefits-desc {
+    margin-top: 6px;
+    font-size: clamp(12.5px, 3.2vw, 13.5px);
+    line-height: 1.42;
+    color: rgba(255, 255, 255, 0.72);
+    max-width: 40ch;
+  }
+
+  .service-progress-indicator {
+    margin-top: 8px;
+    font-size: 12.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .startups-benefits-cards {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: clamp(275px, 44svh, 370px);
+    width: 100%;
+    overflow: hidden;
+    pointer-events: auto;
+  }
+
+  .benefit-card,
+  .benefit-card.card1,
+  .benefit-card.card2,
+  .benefit-card.card3,
+  .benefit-card.card4 {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+    border-radius: 22px;
+    padding: clamp(16px, 4.4vw, 22px);
+    gap: 9px;
+    --x: 0px;
+    --arc-y: 0px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .benefit-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #090b12;
+  }
+
+  .benefit-card.card1 {
+    transform: translate3d(0, calc(-8px * (var(--percent2) + var(--percent3) * 0.5)), 0) scale(calc(1 - 0.04 * var(--percent2) - 0.03 * var(--percent3)));
+    opacity: clamp(0, calc(1 - var(--percent2) * 2.4), 1);
+  }
+
+  .benefit-card.card2 {
+    transform: translate3d(0, calc((1 - var(--percent2)) * 106% - 8px * var(--percent3)), 0) scale(calc(1 - 0.04 * var(--percent3)));
+    opacity: clamp(0, calc(clamp(0, var(--percent2) * 3.4, 1) * (1 - var(--percent3) * 2.4)), 1);
+  }
+
+  .benefit-card.card3 {
+    transform: translate3d(0, calc((1 - var(--percent3)) * 106% - 8px * var(--percent4)), 0) scale(calc(1 - 0.04 * var(--percent4)));
+    opacity: clamp(0, calc(clamp(0, var(--percent3) * 3.4, 1) * (1 - var(--percent4) * 2.4)), 1);
+  }
+
+  .benefit-card.card4 {
+    transform: translate3d(0, calc((1 - var(--percent4)) * 106%), 0);
+    opacity: clamp(0, var(--percent4) * 3.4, 1);
+  }
+
+  .stage-card-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .stage-card-label {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .stage-card-headline {
+    font-size: clamp(23px, 6.4vw, 31px);
+    line-height: 1.04;
+  }
+
+  .benefit-card .stage-card-cap-row,
+  .benefit-card.card1 .stage-card-cap-row,
+  .benefit-card.card2 .stage-card-cap-row,
+  .benefit-card.card3 .stage-card-cap-row,
+  .benefit-card.card4 .stage-card-cap-row {
+    padding: 7px 0;
+    font-size: 13.5px;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 999px) {
+  .startups-benefits-head h2 {
+    font-size: clamp(44px, 7.2vw, 72px);
+  }
+
+  .startups-benefits-line {
+    white-space: normal;
   }
 }
 
@@ -240,30 +492,57 @@
     height: auto;
     padding: var(--vert-padding) var(--side-padding);
   }
+
   .startups-benefits-sticky {
     position: relative;
     height: auto;
     flex-direction: column;
     align-items: stretch;
     gap: 40px;
+    padding: 0;
   }
+
   .startups-benefits-head {
     padding: 0;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .startups-benefits-rocket {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: min(68vw, 300px);
+    margin: 0 auto;
     opacity: 1;
     transform: none;
   }
+
+  .startups-benefits-skater {
+    animation: none;
+  }
+
   .startups-benefits-cards {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 20px;
+    min-height: auto;
   }
-  .benefit-card {
+
+  .benefit-card,
+  .benefit-card.card1,
+  .benefit-card.card2,
+  .benefit-card.card3,
+  .benefit-card.card4 {
     position: relative;
+    inset: auto;
     top: auto;
     left: auto;
     width: 100%;
     min-height: auto;
+    opacity: 1 !important;
     transform: none !important;
   }
 }

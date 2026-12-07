@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { mountFluidSimulation } from '../utils/fluidSimulation';
 import { getLenis } from '../utils/scrollEffects';
 import { RippleButton } from './RippleButton';
+import './ServicesFluidHero.css';
 
-const HEADING_WORDS = 'Services. Designed around outcomes'.split(' ');
+const HEADING_LINES = [['Services.'], ['Designed', 'around', 'outcomes']];
 const SUBLINE_WORDS =
-  'Strategy, design, and technology—connected to create meaningful progress for ambitious brands and products.'.split(
+  'AuraLab designs digital products, branding experiences, product adoption, and digital marketing systems.'.split(
     ' '
   );
 
@@ -49,17 +50,24 @@ export const ServicesFluidHero: React.FC = () => {
 
       <div className="srv-fluid-center">
         <h1 className="srv-fluid-h1">
-          {HEADING_WORDS.map((word, idx) => (
-            <React.Fragment key={`${word}-${idx}`}>
-              <span
-                className={`srv-fluid-word ${word.toLowerCase() === 'outcomes' ? 'is-lime-italic' : ''}`}
-                style={{ ['--word-delay' as string]: `${220 + idx * 85}ms` }}
-              >
-                {word}
+          {HEADING_LINES.map((line, lIdx) => {
+            const baseIdx = lIdx === 0 ? 0 : HEADING_LINES[0].length;
+            return (
+              <span key={lIdx} className="srv-fluid-line">
+                {line.map((word, wIdx) => (
+                  <React.Fragment key={`${word}-${wIdx}`}>
+                    <span
+                      className={`srv-fluid-word ${word.toLowerCase() === 'outcomes' ? 'is-lime-italic' : ''}`}
+                      style={{ ['--word-delay' as string]: `${220 + (baseIdx + wIdx) * 85}ms` }}
+                    >
+                      {word}
+                    </span>
+                    {wIdx < line.length - 1 ? ' ' : ''}
+                  </React.Fragment>
+                ))}
               </span>
-              {idx < HEADING_WORDS.length - 1 ? ' ' : ''}
-            </React.Fragment>
-          ))}
+            );
+          })}
         </h1>
 
         <p className="srv-fluid-sub">

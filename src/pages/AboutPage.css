@@ -106,8 +106,9 @@
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 6px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   transition: opacity 0.2s ease;
 }
@@ -137,11 +138,16 @@
   gap: 2px;
   margin: 0 0 26px;
   font-family: var(--about-serif);
-  font-size: clamp(40px, 3.8vw, 54px);
+  font-size: clamp(32px, 3.8vw, 54px);
   line-height: 0.95;
   font-weight: 600;
   letter-spacing: -0.025em;
   color: #ffffff;
+}
+
+.about-identity-title span,
+.about-identity-title em {
+  white-space: nowrap;
 }
 
 .about-identity-title em {
@@ -402,8 +408,29 @@
 /* Responsive */
 @media (max-width: 860px) {
   .about-intro {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
+  }
+
+  .about-identity-title {
+    font-size: clamp(30px, 8.6vw, 44px);
+    line-height: 1.02;
+  }
+
+  .about-identity-title span,
+  .about-identity-title em {
+    white-space: normal;
+  }
+
+  .about-identity-title em {
+    padding-left: clamp(12px, 4vw, 28px);
+    margin-top: 2px;
+  }
+
+  .about-eyebrow,
+  .about-facts-label {
+    font-size: 11.5px;
+    letter-spacing: 0.22em;
   }
 
   .about-portrait-wrap {

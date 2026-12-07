@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { CALENDLY_URL } from '../data/siteData';
 import { RippleButton } from './RippleButton';
 import { ArrowRightSvg } from './SvgIcons';
 
@@ -9,7 +10,12 @@ export const FloatingCallCTA: React.FC = () => {
 
   return (
     <div className="subscr-cover-link">
-      <RippleButton to="/contact" className="btn subscr-cover-pill" data-magnetic="">
+      <RippleButton
+        href={CALENDLY_URL}
+        external
+        className="btn subscr-cover-pill"
+        data-magnetic=""
+      >
         <span>
           Let&apos;s get on a <span className="yellow-word">call</span>
         </span>

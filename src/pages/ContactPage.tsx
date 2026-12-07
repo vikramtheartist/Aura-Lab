@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { RippleButton } from '../components/RippleButton';
 import { ArrowRightSvg } from '../components/SvgIcons';
 import './ContactPage.css';
 
 const INTERESTS = [
-  'AI Adoption & Behaviour Change',
-  'AI Product / Prototype',
-  'Product Strategy & Design',
-  'Enterprise Product Experience',
-  'Design Leadership',
-  'Something else',
+  'Digital Products',
+  'Branding Experiences',
+  'Product Adoption (ADOPT)',
+  'Digital Marketing',
+  'Focused Sprint / Design Partnership',
+  'General inquiry',
 ];
 
 export const ContactPage: React.FC = () => {
@@ -19,10 +20,6 @@ export const ContactPage: React.FC = () => {
   const [company, setCompany] = useState('');
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    document.title = "Let's Talk — AuraLab.Design";
-  }, []);
 
   const isNameValid = name.trim().length > 0;
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -81,11 +78,20 @@ export const ContactPage: React.FC = () => {
             </h1>
 
             <div className="cnt-intro-copy">
-              <p className="cnt-intro-lead">A good product starts with a good conversation.</p>
+              <p className="cnt-intro-lead">
+                Have an ambitious idea or a complex challenge?
+              </p>
               <p className="cnt-intro-sub">
-                Whether you&apos;re exploring an AI product, rethinking an existing experience or
-                helping your organisation move from experimentation to meaningful adoption — tell us
-                what you&apos;re working on.
+                Whether you&apos;re shaping a new digital product, building a distinctive brand
+                identity, unlocking product and AI adoption, or designing a conversion-focused launch
+                — tell us what you&apos;re working on.
+              </p>
+              <p className="cnt-intro-sub" style={{ marginTop: 12, fontSize: 14, opacity: 0.78 }}>
+                Founder-led studio collaborating directly with teams in{' '}
+                <Link to="/locations/dubai/" style={{ color: '#d7ff32', textDecoration: 'underline' }}>
+                  Dubai &amp; the UAE
+                </Link>
+                , GCC, UK, Europe and worldwide.
               </p>
             </div>
           </div>

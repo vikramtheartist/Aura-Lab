@@ -6,9 +6,14 @@ import { ArrowDownSvg } from './SvgIcons';
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
   const cursorRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<'default' | 'min' | 'hover' | 'hover-text' | 'arrow-down'>('default');
   const [hoverText, setHoverText] = useState('');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     setMode('default');
@@ -16,7 +21,7 @@ export const CustomCursor: React.FC = () => {
   }, [pathname]);
 
   useEffect(() => {
-    if (!window.matchMedia('(pointer: fine)').matches) return;
+    if (!mounted || !window.matchMedia('(pointer: fine)').matches) return;
 
     const cursor = cursorRef.current;
     if (!cursor) return;
@@ -52,7 +57,7 @@ export const CustomCursor: React.FC = () => {
       }
 
       const target = e.target as HTMLElement | null;
-      if (!target) return;
+      if (!target || typeof target.closest !== 'function') return;
 
       const hoverTextEl = target.closest<HTMLElement>('[data-hover-text]');
       let nextMode: typeof lastMode = 'default';
@@ -63,7 +68,7 @@ export const CustomCursor: React.FC = () => {
         nextMode = 'hover-text';
       } else if (target.closest('[data-hover-arrow-down]')) {
         nextMode = 'arrow-down';
-      } else if (target.closest('.btn')) {
+      } else if (target.closest('.btn, .header a, .header button, .mobile-menu a')) {
         nextMode = 'min';
       } else if (target.closest('a, button, [data-hover], input, textarea, label')) {
         nextMode = 'hover';
@@ -94,7 +99,8 @@ export const CustomCursor: React.FC = () => {
 
     const onMouseOut = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
-      const magEl = target?.closest<HTMLElement>('[data-magnetic]');
+      if (!target || typeof target.closest !== 'function') return;
+      const magEl = target.closest<HTMLElement>('[data-magnetic]');
       if (magEl) {
         gsap.to(magEl, { x: 0, y: 0, duration: 0.45, ease: 'power2.out' });
       }
@@ -108,18 +114,20 @@ export const CustomCursor: React.FC = () => {
       window.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseout', onMouseOut);
     };
-  }, []);
+  }, [mounted]);
+
+  if (!mounted) return null;
 
   const modeClass =
     mode === 'hover-text'
       ? 'cursor-hover-text'
       : mode === 'hover'
-      ? 'cursor-hover'
-      : mode === 'min'
-      ? 'cursor-min'
-      : mode === 'arrow-down'
-      ? 'cursor-hover-arrow-down'
-      : '';
+        ? 'cursor-hover'
+        : mode === 'min'
+          ? 'cursor-min'
+          : mode === 'arrow-down'
+            ? 'cursor-hover-arrow-down'
+            : '';
 
   return (
     <div ref={cursorRef} className={`cursor ${ready ? 'ready' : ''} ${modeClass}`} aria-hidden="true">

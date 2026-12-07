@@ -1,234 +1,402 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AURALAB_PRICING_SERVICES, PricingServiceOption } from '../data/siteData';
+import { PricingServiceOption } from '../data/siteData';
+import {
+  LAUNCH_AMPLIFY_GROUP,
+  PRICING_CATEGORIES,
+  PRICING_PACKAGES,
+  PricingCategory,
+  PricingCurrency,
+  PricingPackageItem,
+} from '../data/pricingPackagesData';
+import { assetUrl } from '../utils/assetUrl';
 import { PricingHeroExperience } from '../components/PricingHeroExperience';
-import { RippleButton } from '../components/RippleButton';
+import { PricingFilterBar } from '../components/pricing/PricingFilterBar';
+import { PricingCard } from '../components/pricing/PricingCard';
+import { Adoption360Spotlight } from '../components/pricing/Adoption360Spotlight';
+import { PackageDetailDrawer } from '../components/pricing/PackageDetailDrawer';
+import { SeoFaqSection } from '../components/SeoFaqSection';
+import { PRICING_FAQS } from '../seo/routeMeta';
 import './PricingPage.css';
 
-const CapabilityIcon: React.FC<{ icon: PricingServiceOption['highlights'][number]['icon'] }> = ({
-  icon,
-}) => {
-  switch (icon) {
-    case 'scan':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M3 7V4.5C3 3.67 3.67 3 4.5 3H7M13 3H15.5C16.33 3 17 3.67 17 4.5V7M17 13V15.5C17 16.33 16.33 17 15.5 17H13M7 17H4.5C3.67 17 3 16.33 3 15.5V13"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-          <circle cx="10" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
-      );
-    case 'flow':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle cx="4.5" cy="5.5" r="2" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="15.5" cy="14.5" r="2" stroke="currentColor" strokeWidth="1.4" />
-          <path
-            d="M6.5 5.5H10.5C11.88 5.5 13 6.62 13 8V12C13 13.38 14.12 14.5 15.5 14.5"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </svg>
-      );
-    case 'spark':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M10 2.5L11.7 8.3L17.5 10L11.7 11.7L10 17.5L8.3 11.7L2.5 10L8.3 8.3L10 2.5Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    case 'layers':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M10 3.5L17 7L10 10.5L3 7L10 3.5Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M3 10.5L10 14L17 10.5M3 13.8L10 17.3L17 13.8"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    case 'compass':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.4" />
-          <path
-            d="M12.8 7.2L11.2 11.2L7.2 12.8L8.8 8.8L12.8 7.2Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    case 'target':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="10" cy="10" r="3.2" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
-      );
-    case 'prototype':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <rect x="3" y="4" width="14" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
-          <path
-            d="M8.5 8L12.5 10L8.5 12V8Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-    case 'shield':
-      return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M10 3L16 5.5V9.8C16 13.4 13.4 16.3 10 17.3C6.6 16.3 4 13.4 4 9.8V5.5L10 3Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M7.5 10.2L9.2 11.9L12.7 8.4"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-  }
+const LEGACY_SERVICE_TO_PACKAGE: Record<
+  PricingServiceOption['id'],
+  { category: PricingCategory; packageId: string }
+> = {
+  diagnostic: { category: 'Discover', packageId: 'discover' },
+  strategy: { category: 'Design', packageId: 'design' },
+  'ai-prototype': { category: 'Design', packageId: 'design' },
+  transformation: { category: 'Adoption 360', packageId: 'adoption-360' },
+  'design-leadership': { category: 'Grow', packageId: 'grow' },
+  'embedded-partnership': { category: 'Grow', packageId: 'grow' },
 };
+
+function resolveInitialCategory(
+  categoryParam: string | null,
+  serviceParam: string | null
+): PricingCategory {
+  if (categoryParam) {
+    const norm = categoryParam.trim().toLowerCase();
+    if (norm === 'all' || norm === 'all packages') return 'All Packages';
+    const matchedCat = PRICING_CATEGORIES.find(
+      (c) => c.toLowerCase() === norm
+    );
+    if (matchedCat) return matchedCat;
+  }
+  if (serviceParam && serviceParam in LEGACY_SERVICE_TO_PACKAGE) {
+    return LEGACY_SERVICE_TO_PACKAGE[serviceParam as PricingServiceOption['id']].category;
+  }
+  return 'All Packages';
+}
 
 export const PricingPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const packagesRef = useRef<HTMLElement>(null);
+  const packagesRef = useRef<HTMLDivElement>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const stageVideoRef = useRef<HTMLVideoElement>(null);
+  const stageMediaRef = useRef<HTMLDivElement>(null);
+
   const serviceParam = searchParams.get('service');
-  const initialIdx = Math.max(
-    0,
-    AURALAB_PRICING_SERVICES.findIndex((s) => s.id === serviceParam)
+  const categoryParam = searchParams.get('category');
+  const currencyParam = searchParams.get('currency')?.toUpperCase();
+
+  const [activeCategory, setActiveCategory] = useState<PricingCategory>(() =>
+    resolveInitialCategory(categoryParam, serviceParam)
   );
-  const [selectedIdx, setSelectedIdx] = useState(serviceParam ? initialIdx : 2);
+  const [currency, setCurrency] = useState<PricingCurrency>(
+    currencyParam === 'USD' ? 'USD' : 'AED'
+  );
+  const [highlightedId, setHighlightedId] = useState<string | null>(() => {
+    if (serviceParam && serviceParam in LEGACY_SERVICE_TO_PACKAGE) {
+      return LEGACY_SERVICE_TO_PACKAGE[serviceParam as PricingServiceOption['id']].packageId;
+    }
+    return null;
+  });
+  const [activeDetailPkg, setActiveDetailPkg] = useState<PricingPackageItem | null>(null);
 
   useEffect(() => {
-    const html = document.documentElement;
-    html.classList.add('light-page', 'light-pricing');
-    return () => {
-      html.classList.remove('light-page', 'light-pricing');
-    };
-  }, []);
+    if (categoryParam || serviceParam) {
+      setActiveCategory(resolveInitialCategory(categoryParam, serviceParam));
+    }
+    if (serviceParam && serviceParam in LEGACY_SERVICE_TO_PACKAGE) {
+      setHighlightedId(
+        LEGACY_SERVICE_TO_PACKAGE[serviceParam as PricingServiceOption['id']].packageId
+      );
+    }
+  }, [categoryParam, serviceParam]);
 
   useEffect(() => {
-    if (!serviceParam) return;
-    const matched = AURALAB_PRICING_SERVICES.findIndex((s) => s.id === serviceParam);
-    if (matched >= 0) setSelectedIdx(matched);
-  }, [serviceParam]);
+    if (currencyParam === 'AED' || currencyParam === 'USD') {
+      setCurrency(currencyParam);
+    }
+  }, [currencyParam]);
 
-  const selected = AURALAB_PRICING_SERVICES[selectedIdx];
+  const visiblePackages = useMemo(() => {
+    if (activeCategory === 'All Packages') return PRICING_PACKAGES;
+    return PRICING_PACKAGES.filter((pkg) => pkg.category === activeCategory);
+  }, [activeCategory]);
 
-  const handleSelectServiceId = (serviceId: string) => {
-    const matched = AURALAB_PRICING_SERVICES.findIndex((s) => s.id === serviceId);
-    if (matched >= 0) setSelectedIdx(matched);
+  const coreStandardPackages = useMemo(
+    () =>
+      visiblePackages.filter(
+        (pkg) => pkg.group === 'core' && !pkg.featured
+      ),
+    [visiblePackages]
+  );
+
+  const flagshipPackage = useMemo(
+    () => visiblePackages.find((pkg) => pkg.featured) ?? null,
+    [visiblePackages]
+  );
+
+  const launchAmplifyPackages = useMemo(
+    () => visiblePackages.filter((pkg) => pkg.group === 'launch-amplify'),
+    [visiblePackages]
+  );
+
+  const handleSelectServiceId = (serviceId: PricingServiceOption['id']) => {
+    const mapped = LEGACY_SERVICE_TO_PACKAGE[serviceId];
+    if (!mapped) return;
+    setActiveCategory(mapped.category);
+    setHighlightedId(mapped.packageId);
   };
 
   const handleScrollToPackages = () => {
     packagesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleOpenDetails = (pkg: PricingPackageItem, triggerEl: HTMLElement | null) => {
+    lastTriggerRef.current = triggerEl;
+    setActiveDetailPkg(pkg);
+  };
+
+  const handleCloseDetails = () => {
+    setActiveDetailPkg(null);
+    requestAnimationFrame(() => {
+      lastTriggerRef.current?.focus();
+    });
+  };
+
+  const handleCategoryChange = (category: PricingCategory) => {
+    setActiveCategory(category);
+    setHighlightedId(null);
+  };
+
+  const isSingleCoreView =
+    activeCategory === 'Discover' ||
+    activeCategory === 'Design' ||
+    activeCategory === 'Grow';
+
+  useEffect(() => {
+    const video = stageVideoRef.current;
+    const media = stageMediaRef.current;
+    if (!video || !media) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const saveData = Boolean(connection?.saveData);
+    const isMobile = window.innerWidth < 768;
+
+    video.defaultMuted = true;
+    video.muted = true;
+
+    if (prefersReducedMotion || saveData) {
+      video.preload = 'none';
+      video.pause();
+      return;
+    }
+
+    if (isMobile) {
+      video.preload = 'none';
+      video.pause();
+
+      let sourceAttached = Boolean(video.getAttribute('src'));
+      let hasUserScrolled = window.scrollY > 40;
+      let isNearViewport = false;
+
+      const isMediaNearViewport = () => {
+        const rect = media.getBoundingClientRect();
+        return rect.top < window.innerHeight + 300 && rect.bottom > -300;
+      };
+
+      const activateVideo = () => {
+        if (!sourceAttached) {
+          sourceAttached = true;
+          video.src = assetUrl('Aura%20Animate.mp4');
+          video.preload = 'auto';
+          video.load();
+        }
+        video.play().catch(() => {});
+      };
+
+      const markVideoReady = () => {
+        video.classList.add('is-ready');
+        if (hasUserScrolled && isNearViewport && video.paused) {
+          video.play().catch(() => {});
+        }
+      };
+
+      if (video.readyState >= 2) {
+        markVideoReady();
+      }
+      video.addEventListener('loadeddata', markVideoReady);
+      video.addEventListener('canplay', markVideoReady);
+      video.addEventListener('playing', markVideoReady);
+
+      const onScroll = () => {
+        if (window.scrollY > 40) {
+          hasUserScrolled = true;
+        }
+        if (!hasUserScrolled) return;
+        isNearViewport = isMediaNearViewport();
+        if (isNearViewport) {
+          activateVideo();
+        } else {
+          video.pause();
+        }
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isNearViewport = entry.isIntersecting;
+
+          if (entry.isIntersecting && hasUserScrolled) {
+            activateVideo();
+          } else {
+            video.pause();
+          }
+        },
+        { rootMargin: '300px 0px', threshold: 0.01 }
+      );
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      observer.observe(media);
+
+      return () => {
+        observer.disconnect();
+        video.pause();
+        window.removeEventListener('scroll', onScroll);
+        video.removeEventListener('loadeddata', markVideoReady);
+        video.removeEventListener('canplay', markVideoReady);
+        video.removeEventListener('playing', markVideoReady);
+      };
+    }
+
+    const markVideoReady = () => {
+      video.classList.add('is-ready');
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+    };
+
+    if (video.readyState >= 2) {
+      markVideoReady();
+    }
+    video.addEventListener('loadeddata', markVideoReady);
+    video.addEventListener('canplay', markVideoReady);
+    video.addEventListener('playing', markVideoReady);
+
+    if (!video.getAttribute('src')) {
+      video.src = assetUrl('Aura%20Animate.mp4');
+      video.preload = 'auto';
+      video.load();
+    }
+
+    video.play().catch(() => {});
+
+    return () => {
+      video.pause();
+      video.removeEventListener('loadeddata', markVideoReady);
+      video.removeEventListener('canplay', markVideoReady);
+      video.removeEventListener('playing', markVideoReady);
+    };
+  }, []);
+
   return (
     <main className="pricing-page">
-      <PricingHeroExperience
-        onSelectServiceId={handleSelectServiceId}
-        onScrollToPackages={handleScrollToPackages}
-      />
+      <section className="prc-unified-stage" aria-label="AuraLab Pricing and Engagement Packages">
+        {/* Continuous Atmospheric Video + Scrim Backdrop */}
+        <div ref={stageMediaRef} className="prc-stage-media" aria-hidden="true">
+          <img
+            className="prc-stage-poster"
+            src={assetUrl('aura-cards-pricing-poster.avif')}
+            alt=""
+            width={887}
+            height={1774}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+          />
+          <video
+            ref={stageVideoRef}
+            className="prc-stage-video"
+            poster={assetUrl('aura-cards-pricing-poster.avif')}
+            loop
+            muted
+            playsInline
+            preload="none"
+            autoPlay
+          />
+        </div>
 
-      <section id="pricing-packages" ref={packagesRef} className="pricing-hero">
         <div className="pricing-studio-grid-bg" aria-hidden="true" />
-        <div
-          className="pricing-visual-glow"
-          style={{
-            background: `radial-gradient(circle, ${selected.accentHue} 0%, rgba(250,251,253,0) 70%)`,
-          }}
-          aria-hidden="true"
-        />
 
-        <div className="pricing-studio-canvas">
-          {/* Top Row: Segmented Package Tabs + Bold Black Studio Pill */}
-          <div className="pricing-controls-row">
-            <div className="pricing-tabs" role="tablist" aria-label="Service categories">
-              {AURALAB_PRICING_SERVICES.map((service, idx) => (
-                <button
-                  key={service.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedIdx === idx}
-                  className={`pricing-tab-btn ${selectedIdx === idx ? 'active' : ''}`}
-                  onClick={() => setSelectedIdx(idx)}
+        <div className="prc-unified-shell">
+          <PricingHeroExperience
+            currency={currency}
+            onCurrencyChange={setCurrency}
+            onSelectServiceId={handleSelectServiceId}
+            onScrollToPackages={handleScrollToPackages}
+          />
+
+          <div ref={packagesRef} className="prc-packages-region">
+            <PricingFilterBar
+              activeCategory={activeCategory}
+              onCategoryChange={handleCategoryChange}
+              currency={currency}
+              onCurrencyChange={setCurrency}
+              visibleCount={visiblePackages.length}
+            />
+
+            <div
+              id="pricing-packages-panel"
+              key={activeCategory}
+              className="pricing-detail prc-packages-stack"
+              role="tabpanel"
+            >
+              {coreStandardPackages.length > 0 && (
+                <div
+                  className={`prc-cards-grid ${
+                    isSingleCoreView ? 'prc-cards-grid--single' : 'prc-cards-grid--core'
+                  }`}
                 >
-                  {service.tabLabel}
-                </button>
-              ))}
-            </div>
+                  {coreStandardPackages.map((pkg) => (
+                    <PricingCard
+                      key={pkg.id}
+                      pkg={pkg}
+                      currency={currency}
+                      isHighlighted={highlightedId === pkg.id}
+                      onViewDetails={handleOpenDetails}
+                    />
+                  ))}
+                </div>
+              )}
 
-            <div className="pricing-studio-pill" aria-hidden="true">
-              <span className="pricing-studio-bolt">⚡</span>
-              <span>Founder-led · {selected.number} / 05</span>
-            </div>
-          </div>
+              {flagshipPackage && (
+                <Adoption360Spotlight
+                  pkg={flagshipPackage}
+                  currency={currency}
+                  isHighlighted={highlightedId === flagshipPackage.id}
+                  onViewDetails={handleOpenDetails}
+                />
+              )}
 
-          {/* Bold Editorial Studio Pricing Display */}
-          <div key={selected.id} className="pricing-detail" role="tabpanel">
-            <p className="pricing-service-name">{selected.title}</p>
+              {launchAmplifyPackages.length > 0 && (
+                <div className="prc-group-block" aria-labelledby="prc-launch-amplify-heading">
+                  <div className="prc-group-head">
+                    <span className="prc-section-kicker">/ {LAUNCH_AMPLIFY_GROUP.eyebrow}</span>
+                    <h2 id="prc-launch-amplify-heading" className="prc-group-title">
+                      {LAUNCH_AMPLIFY_GROUP.title}
+                    </h2>
+                    <p className="prc-group-positioning">{LAUNCH_AMPLIFY_GROUP.positioning}</p>
+                  </div>
 
-            <div className="pricing-price">
-              {selected.price}
-              {selected.unit && <span>{selected.unit}</span>}
-            </div>
-
-            <p className="pricing-sub-note">{selected.description}</p>
-
-            <ul className="pricing-checks" aria-label="Included highlights">
-              {selected.highlights.map((item) => (
-                <li key={item.label} className="pricing-check-item">
-                  <span className="pricing-check-badge" aria-hidden="true">
-                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-                      <path
-                        d="M3.5 8.5L6.5 11.5L12.5 5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                  <div className="prc-cards-grid prc-cards-grid--two">
+                    {launchAmplifyPackages.map((pkg) => (
+                      <PricingCard
+                        key={pkg.id}
+                        pkg={pkg}
+                        currency={currency}
+                        isHighlighted={highlightedId === pkg.id}
+                        onViewDetails={handleOpenDetails}
                       />
-                    </svg>
-                  </span>
-                  <span>{item.label}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="pricing-actions">
-              <RippleButton to="/contact" className="pricing-cta-black">
-                Book a call
-              </RippleButton>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
+
+            <p className="pricing-scope-disclaimer">
+              Indicative scopes in {currency} ({currency === 'USD' ? 'converted from AED at 3.6725' : 'switchable to USD'}). Final pricing depends on project complexity and timeline.
+            </p>
           </div>
         </div>
       </section>
+
+      <PackageDetailDrawer
+        pkg={activeDetailPkg}
+        currency={currency}
+        onClose={handleCloseDetails}
+      />
+
+      <SeoFaqSection
+        kicker="/ PRICING & ENGAGEMENT FAQ"
+        heading="Questions about scopes & pricing."
+        items={PRICING_FAQS}
+        theme="dark"
+      />
     </main>
   );
 };

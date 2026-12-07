@@ -1,386 +1,493 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FOUNDER_WORKS, FounderWorkItem } from '../data/founderWorksData';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FOUNDER_WORKS } from '../data/founderWorksData';
+import { RippleButton } from '../components/RippleButton';
+import { ArrowRightSvg } from '../components/SvgIcons';
+import { WorkMediaVisual } from '../components/works/WorkMediaVisual';
+import { assetUrl } from '../utils/assetUrl';
 import './WorksPage.css';
 
-const THICKNESS_LAYERS = [-1.47, -0.73, 0, 0.73, 1.47];
+const LazyWorks3DArchive = lazy(() => import('../components/works/Works3DArchive'));
 
-const CommunicationPlansBg: React.FC = () => (
-  <div className="cyl-comms-bg" aria-hidden="true">
-    <svg viewBox="0 0 200 60" className="cyl-comms-spark" preserveAspectRatio="none">
-      <path
-        d="M0,44 C16,52 30,20 46,30 C62,40 78,50 94,36 C110,22 126,18 142,26 C158,34 174,44 200,12"
-        fill="none"
-        stroke="#59a6ff"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  </div>
-);
-
-const CardBackgroundMedia: React.FC<{ work: FounderWorkItem }> = ({ work }) => {
-  if (work.customVisual === 'communication-plans') {
-    return <CommunicationPlansBg />;
-  }
-  if (!work.image) return null;
-  return (
-    <picture>
-      <source type="image/webp" srcSet={work.image} />
-      <img
-        src={work.fallbackImage || work.image}
-        alt=""
-        className="cyl-bg-img"
-        loading="eager"
-        decoding="async"
-      />
-    </picture>
-  );
-};
+interface NetworkInformationLike {
+  saveData?: boolean;
+  effectiveType?: string;
+  downlink?: number;
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
+}
 
 export const WorksPage: React.FC = () => {
-  const navigate = useNavigate();
-  const cardCount = FOUNDER_WORKS.length;
-  const trackRef = useRef<HTMLElement>(null);
-  const cardsRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const frameId = useRef<number>(0);
-
-  // Scroll-driven circular carousel progress (target + smoothed)
-  const progress = useRef<number>(0);
-  const targetProgress = useRef<number>(0);
-
-  // Track mouse coordinates for interactive 3D parallax tilt with inertia damping
-  const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
-
-  const [metrics, setMetrics] = useState({
-    cardW: 420,
-    cardH: 264, // 1.5925 volumetric card ratio
-  });
+  const archiveHostRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [canUse3D, setCanUse3D] = useState(false);
+  const [shouldMount3D, setShouldMount3D] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [autoAllowVideo, setAutoAllowVideo] = useState(false);
+  const [autoVideoArmed, setAutoVideoArmed] = useState(false);
+  const [manualVideoRequested, setManualVideoRequested] = useState(false);
+  const [manualPlaying, setManualPlaying] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      const rx = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
-      const ry = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
-      mouse.current.targetX = Math.max(-1, Math.min(1, rx));
-      mouse.current.targetY = Math.max(-1, Math.min(1, ry));
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const archiveDesktopMq = window.matchMedia('(min-width: 900px)');
+    const heroDesktopMq = window.matchMedia('(min-width: 1024px)');
+    const heroTabletMq = window.matchMedia('(min-width: 768px)');
+    const conn = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
+
+    const syncCapabilities = () => {
+      const has3D =
+        typeof CSS !== 'undefined' &&
+        typeof CSS.supports === 'function' &&
+        CSS.supports('transform-style', 'preserve-3d');
+      const isReduced = motionMq.matches;
+      const saveData = Boolean(conn?.saveData);
+
+      setReducedMotion(isReduced);
+      setCanUse3D(archiveDesktopMq.matches && !isReduced && has3D);
+
+      if (isReduced || saveData) {
+        setAutoAllowVideo(false);
+        return;
+      }
+
+      if (heroDesktopMq.matches) {
+        setAutoAllowVideo(true);
+        return;
+      }
+
+      if (heroTabletMq.matches) {
+        // Tablet (768px-1023px): prefer lightweight poster by default;
+        // allow video only when fast connection and capable device justify it.
+        const fastConnection = Boolean(
+          conn &&
+          conn.effectiveType === '4g' &&
+          (conn.downlink === undefined || conn.downlink >= 5)
+        );
+        const hwCores = navigator.hardwareConcurrency ?? 0;
+        const devMem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+        setAutoAllowVideo(fastConnection && hwCores >= 4 && devMem >= 4);
+        return;
+      }
+
+      // Mobile (< 768px): never auto-download or autoplay the hero video
+      setAutoAllowVideo(false);
     };
 
-    const handleMouseLeave = () => {
-      mouse.current.targetX = 0;
-      mouse.current.targetY = 0;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    document.addEventListener('mouseleave', handleMouseLeave);
+    syncCapabilities();
+    motionMq.addEventListener('change', syncCapabilities);
+    archiveDesktopMq.addEventListener('change', syncCapabilities);
+    heroDesktopMq.addEventListener('change', syncCapabilities);
+    heroTabletMq.addEventListener('change', syncCapabilities);
+    conn?.addEventListener?.('change', syncCapabilities);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
+      motionMq.removeEventListener('change', syncCapabilities);
+      archiveDesktopMq.removeEventListener('change', syncCapabilities);
+      heroDesktopMq.removeEventListener('change', syncCapabilities);
+      heroTabletMq.removeEventListener('change', syncCapabilities);
+      conn?.removeEventListener?.('change', syncCapabilities);
     };
   }, []);
 
+  // Defer automatic video loading until after initial paint / load so it never competes with the LCP poster
   useEffect(() => {
-    const handleResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const heightFactor = Math.min(1.0, Math.max(0.65, h / 850));
-      let cardW = Math.round((w * 0.22 + 150) * heightFactor);
-      cardW = Math.min(440, Math.max(240, cardW));
-      const cardH = Math.round(cardW / 1.5925);
-      setMetrics({ cardW, cardH });
-    };
+    if (!autoAllowVideo) {
+      setAutoVideoArmed(false);
+      return;
+    }
 
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    let cancelled = false;
+    let rafId: number | undefined;
+    let fallbackTimerId: number | undefined;
+    let timerId: number | undefined;
+    let idleId: number | undefined;
+    let armed = false;
 
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const armAfterPaint = () => {
+      if (cancelled || armed) return;
+      armed = true;
+      if (fallbackTimerId !== undefined) {
+        window.clearTimeout(fallbackTimerId);
+        fallbackTimerId = undefined;
+      }
+      const ric = (window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      }).requestIdleCallback;
 
-    const updateTargetFromScroll = () => {
-      const track = trackRef.current;
-      if (!track) return;
-      const rect = track.getBoundingClientRect();
-      const denom = Math.max(1, track.offsetHeight - window.innerHeight);
-      const frac = Math.min(1, Math.max(0, -rect.top / denom));
-      targetProgress.current = frac * (cardCount - 1);
-    };
-
-    updateTargetFromScroll();
-    window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
-    window.addEventListener('resize', updateTargetFromScroll, { passive: true });
-
-    const renderLoop = () => {
-      // Smoothly interpolate carousel progress towards scroll position
-      progress.current +=
-        (targetProgress.current - progress.current) * (prefersReducedMotion ? 1 : 0.12);
-
-      mouse.current.x += (mouse.current.targetX - mouse.current.x) * 0.08;
-      mouse.current.y += (mouse.current.targetY - mouse.current.y) * 0.08;
-
-      const cards = cardsRefs.current;
-      const h = window.innerHeight;
-      const { cardH } = metrics;
-
-      const continuousProgress = progress.current;
-      const roundedIndex = Math.round(continuousProgress);
-      const diffFromRound = continuousProgress - roundedIndex;
-
-      // Magnetic dwell curve: brief calm pause at front center before accelerating to next card
-      const easedDiff =
-        (Math.sign(diffFromRound) * Math.pow(Math.abs(diffFromRound) * 2, 4.2)) / 2;
-      const virtualActiveIndex = roundedIndex + easedDiff;
-
-      for (let i = 0; i < cardCount; i++) {
-        const card = cards[i];
-        if (!card) continue;
-
-        // Linear sequence: 01 at focus initially, 02..07 floating below in order
-        const offset = i - virtualActiveIndex;
-        const absOffset = Math.abs(offset);
-        const sign = Math.sign(offset);
-
-        if (absOffset > 3.0) {
-          card.style.visibility = 'hidden';
-          continue;
-        }
-        card.style.visibility = 'visible';
-
-        const gap = 36;
-        const peekAmount = -55;
-        const D = 1350;
-
-        let y = 0;
-        let z = 0;
-        let rot = 0;
-
-        if (absOffset <= 1) {
-          const t = absOffset;
-          const easedT = t * t * (3 - 2 * t);
-          const targetY = cardH + gap;
-          y = sign * (easedT * targetY);
-          z = 400 + easedT * (220 - 400);
-          rot = easedT * 132;
-        } else if (absOffset <= 2) {
-          const t = absOffset - 1;
-          const easedT = t * t * (3 - 2 * t);
-          const yStart = cardH + gap;
-          const zStart = 220;
-          const rotStart = 132;
-          const zEnd = -60;
-          const rotEnd = 175;
-          const sEnd = D / (D - zEnd);
-          const yEnd = (h / 2 - peekAmount) / sEnd - cardH / 2;
-          y = sign * (yStart + easedT * (yEnd - yStart));
-          z = zStart + easedT * (zEnd - zStart);
-          rot = rotStart + easedT * (rotEnd - rotStart);
-        } else {
-          const t = Math.min(absOffset - 2, 1);
-          const easedT = t * t * (3 - 2 * t);
-          const zStart = -60;
-          const rotStart = 175;
-          const zEnd3 = -250;
-          const rotEnd3 = 195;
-          const sEnd2 = D / (D - zStart);
-          const yEnd2 = (h / 2 - peekAmount) / sEnd2 - cardH / 2;
-          const sEnd3 = D / (D - zEnd3);
-          const yEnd3 = (h / 2 + 100) / sEnd3 + cardH / 2;
-          y = sign * (yEnd2 + easedT * (yEnd3 - yEnd2));
-          z = zStart + easedT * (zEnd3 - zStart);
-          rot = rotStart + easedT * (rotEnd3 - rotStart);
-        }
-
-        const localCardRotation = sign * rot;
-        const centerFactor = Math.max(0, 1 - absOffset);
-
-        const maxTiltY = 15;
-        const maxTiltX = 12;
-        const activeTiltX = prefersReducedMotion ? 0 : -mouse.current.y * maxTiltX * centerFactor;
-        const activeTiltY = prefersReducedMotion ? 0 : mouse.current.x * maxTiltY * centerFactor;
-
-        const totalRotX = localCardRotation + activeTiltX;
-        const totalRotY = activeTiltY;
-
-        card.style.zIndex = Math.round(z).toString();
-        card.style.opacity = '1';
-        card.style.transform = `translateY(${y.toFixed(2)}px) translateZ(${z.toFixed(
-          2
-        )}px) rotateX(${totalRotX.toFixed(2)}deg) rotateY(${totalRotY.toFixed(
-          2
-        )}deg) rotateZ(-3deg)`;
+      if (typeof ric === 'function') {
+        idleId = ric(
+          () => {
+            if (!cancelled) setAutoVideoArmed(true);
+          },
+          { timeout: 600 }
+        );
+      } else {
+        timerId = window.setTimeout(() => {
+          if (!cancelled) setAutoVideoArmed(true);
+        }, 200);
       }
     };
 
-    const tick = () => {
-      renderLoop();
-      frameId.current = requestAnimationFrame(tick);
+    if (document.readyState === 'complete') {
+      rafId = requestAnimationFrame(armAfterPaint);
+    } else {
+      window.addEventListener('load', armAfterPaint, { once: true });
+      fallbackTimerId = window.setTimeout(armAfterPaint, 1500);
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', armAfterPaint);
+      if (rafId !== undefined) cancelAnimationFrame(rafId);
+      if (fallbackTimerId !== undefined) window.clearTimeout(fallbackTimerId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      const cic = (window as Window & { cancelIdleCallback?: (id: number) => void })
+        .cancelIdleCallback;
+      if (idleId !== undefined && typeof cic === 'function') {
+        cic(idleId);
+      }
+    };
+  }, [autoAllowVideo]);
+
+  // Pause hero video when hero section leaves viewport
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setHeroInView(entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(heroEl);
+    return () => io.disconnect();
+  }, []);
+
+  const shouldMountVideo = (autoAllowVideo && autoVideoArmed) || manualVideoRequested;
+  const shouldPlayVideo =
+    shouldMountVideo &&
+    heroInView &&
+    ((autoAllowVideo && !reducedMotion) || (manualVideoRequested && manualPlaying));
+
+  useEffect(() => {
+    if (!shouldMountVideo) {
+      setVideoReady(false);
+      return;
+    }
+
+    const videoEl = heroVideoRef.current;
+    if (!videoEl) return;
+
+    videoEl.defaultMuted = true;
+    videoEl.muted = true;
+
+    const tryPlay = () => {
+      if (!shouldPlayVideo) return;
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
     };
 
-    frameId.current = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frameId.current);
-      window.removeEventListener('scroll', updateTargetFromScroll);
-      window.removeEventListener('resize', updateTargetFromScroll);
+    const onFrameReady = () => {
+      setVideoReady(true);
+      if (shouldPlayVideo && videoEl.paused) {
+        tryPlay();
+      }
     };
-  }, [cardCount, metrics]);
+
+    if (videoEl.readyState >= 2) {
+      setVideoReady(true);
+    }
+
+    videoEl.addEventListener('loadeddata', onFrameReady);
+    videoEl.addEventListener('canplay', onFrameReady);
+
+    if (shouldPlayVideo) {
+      tryPlay();
+    } else {
+      videoEl.pause();
+    }
+
+    return () => {
+      videoEl.removeEventListener('loadeddata', onFrameReady);
+      videoEl.removeEventListener('canplay', onFrameReady);
+    };
+  }, [shouldPlayVideo, shouldMountVideo]);
+
+  useEffect(() => {
+    if (!canUse3D) {
+      setShouldMount3D(false);
+      return;
+    }
+
+    const host = archiveHostRef.current;
+    if (!host) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldMount3D(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '320px 0px', threshold: 0.01 }
+    );
+
+    io.observe(host);
+    return () => io.disconnect();
+  }, [canUse3D]);
+
+  const scrollToSection = (id: string) => {
+    if (id === 'works-3d-archive' && canUse3D) {
+      setShouldMount3D(true);
+    }
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  const handleToggleManualVideo = () => {
+    if (!manualVideoRequested) {
+      setManualVideoRequested(true);
+      setManualPlaying(true);
+      return;
+    }
+    setManualPlaying((prev) => !prev);
+  };
+
+  const showManualPlayControl = !autoAllowVideo && !reducedMotion;
 
   return (
     <main className="cyl-works-main">
-      <section
-        ref={trackRef}
-        className="cyl-scroll-track"
-        aria-label="Selected Founder Work 3D Carousel"
-      >
-        <div className="cyl-stage">
-          {/* 3D perspective camera space */}
-        <div className="cyl-camera" style={{ perspective: '1350px' }}>
-          {/* Dynamic 3D coordinate viewport */}
-          <div
-            className="cyl-viewport"
-            style={{
-              width: `${metrics.cardW}px`,
-              height: `${metrics.cardH}px`,
-              transformStyle: 'preserve-3d',
-            }}
+      <section ref={heroRef} className="wrk-hero" aria-label="Founder Portfolio Archive Overview">
+        <div className="wrk-hero-media" aria-hidden="true">
+          <picture className="wrk-hero-picture">
+            <source
+              type="image/avif"
+              srcSet={`${assetUrl('aura-cards-poster-480.avif')} 480w, ${assetUrl('aura-cards-poster.avif')} 640w`}
+              sizes="(max-width: 767px) 100vw, 78vw"
+            />
+            <source
+              type="image/webp"
+              srcSet={`${assetUrl('aura-cards-poster-480.webp')} 480w, ${assetUrl('aura-cards-poster.webp')} 640w`}
+              sizes="(max-width: 767px) 100vw, 78vw"
+            />
+            <img
+              className="wrk-hero-poster"
+              src={assetUrl('aura-cards-poster.jpg')}
+              alt=""
+              width={640}
+              height={1280}
+              fetchPriority="high"
+              decoding="sync"
+            />
+          </picture>
+          {shouldMountVideo && (
+            <video
+              ref={heroVideoRef}
+              className={`wrk-hero-video wrk-hero-video-layer ${videoReady ? 'is-ready' : ''}`}
+              src={assetUrl('Aura%20cards.mp4')}
+              poster={assetUrl('aura-cards-poster.avif')}
+              autoPlay={shouldPlayVideo}
+              loop
+              muted
+              playsInline
+              preload="auto"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
+              onPlaying={() => setVideoReady(true)}
+            />
+          )}
+        </div>
+        <div className="wrk-hero-scrim" aria-hidden="true" />
+
+        {showManualPlayControl && (
+          <button
+            type="button"
+            className="wrk-hero-video-toggle"
+            onClick={handleToggleManualVideo}
+            aria-pressed={manualPlaying}
+            aria-label={
+              manualPlaying ? 'Pause reel — hero preview video' : 'Play reel — hero preview video'
+            }
           >
-            {FOUNDER_WORKS.map((work, i) => (
-              <div
-                key={work.slug}
-                ref={(el) => {
-                  cardsRefs.current[i] = el;
-                }}
-                onClick={() => navigate(`/works/${work.slug}`)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    navigate(`/works/${work.slug}`);
-                  }
-                }}
-                aria-label={`${work.title} — ${work.attributionLine}. Open case study`}
-                className="cyl-card-root"
-                style={{
-                  width: `${metrics.cardW}px`,
-                  height: `${metrics.cardH}px`,
-                  transformStyle: 'preserve-3d',
-                  backfaceVisibility: 'visible',
-                }}
+            <span className="wrk-hero-video-toggle-dot" aria-hidden="true" />
+            <span>{manualPlaying ? 'Pause reel' : 'Play reel'}</span>
+          </button>
+        )}
+
+        <div className="wrk-hero-inner">
+          <div className="wrk-hero-copy">
+            <div className="wrk-hero-eyebrow">
+              <span className="wrk-hero-eyebrow-bar" aria-hidden="true" />
+              <span>FOUNDER PORTFOLIO ARCHIVE</span>
+            </div>
+
+            <h1 className="wrk-hero-h1">
+              <span className="wrk-hero-line">Selected work across</span>
+              <span className="wrk-hero-line wrk-hero-h1-accent">
+                AI, UX &amp; complex systems.
+              </span>
+            </h1>
+
+            <p className="wrk-hero-sub">
+              Selected work from Vikram’s experience at Microsoft, Google and McKinsey &amp;
+              Company, showcasing the design of enterprise AI, digital products and complex user
+              experiences.
+            </p>
+
+            <div className="wrk-hero-actions">
+              <RippleButton
+                type="button"
+                onClick={() => scrollToSection('works-3d-archive')}
+                className="btn wrk-btn-lime"
               >
-                {THICKNESS_LAYERS.map((zOffset, layerIdx) => {
-                  const isFrontFace = layerIdx === THICKNESS_LAYERS.length - 1;
-                  const isBackFace = layerIdx === 0;
+                <span>{canUse3D ? 'Explore 3D archive' : 'Explore archive'}</span>
+                <ArrowRightSvg size={15} />
+              </RippleButton>
 
-                  // Middle structural slices for volumetric 3D thickness
-                  if (!isFrontFace && !isBackFace) {
-                    return (
-                      <div
-                        key={layerIdx}
-                        className="cyl-slice-mid"
-                        style={{ transform: `translateZ(${zOffset}px)` }}
-                      />
-                    );
-                  }
-
-                  // Front face: Authentic AuraLab Founder Work content
-                  if (isFrontFace) {
-                    return (
-                      <div
-                        key={layerIdx}
-                        className="cyl-face cyl-face-front"
-                        style={{
-                          transform: `translateZ(${zOffset}px)`,
-                          backfaceVisibility: 'hidden',
-                        }}
-                      >
-                        <CardBackgroundMedia work={work} />
-                        <div className="cyl-front-scrim" />
-
-                        <div className="cyl-front-content">
-                          <div className="cyl-front-top">
-                            <span className="cyl-provenance">
-                              FOUNDER EXPERIENCE · {work.organisation}
-                            </span>
-                            <span className="cyl-num">{work.number}</span>
-                          </div>
-
-                          <div className="cyl-front-mid">
-                            {/* Metallic Chip Accent (reference motif) */}
-                            <svg
-                              className="cyl-chip-svg"
-                              viewBox="0 0 60 60"
-                              fill="none"
-                              aria-hidden="true"
-                            >
-                              <path
-                                fillRule="evenodd"
-                                clipRule="evenodd"
-                                d="M20 8H40V14C40.0016 14.5299 40.2128 15.0377 40.5875 15.4125C40.9623 15.7872 41.4701 15.9984 42 16H59V24H42C41.4701 24.0016 40.9623 24.2128 40.5875 24.5875C40.2128 24.9623 40.0016 25.4701 40 26V52H20V8ZM18 8H8.00039C4.47435 8 1.56576 10.6083 1.08 14H18V8ZM1 16V24V26V34V36V44H18V36H1V34H18V26H1V24H18V16H1ZM1.08 46C1.56576 49.3917 4.47435 52 8.00039 52H18V46H1.08ZM42 14V8H52.0004C55.5264 8 58.4342 10.6084 58.92 14H42ZM59 26H42V34H59V26ZM59 36H42V44H59V36ZM52.0004 52H42V46H58.92C58.4342 49.3916 55.5264 52 52.0004 52Z"
-                                fill={`url(#cylChip_${i})`}
-                              />
-                              <defs>
-                                <linearGradient
-                                  id={`cylChip_${i}`}
-                                  x1="30"
-                                  y1="8"
-                                  x2="30"
-                                  y2="52"
-                                  gradientUnits="userSpaceOnUse"
-                                >
-                                  <stop stopColor="white" />
-                                  <stop offset="1" stopColor="#999999" />
-                                </linearGradient>
-                              </defs>
-                            </svg>
-
-                            <h2 className="cyl-title">{work.title}</h2>
-                            <p className="cyl-summary">{work.summary}</p>
-                          </div>
-
-                          <div className="cyl-front-bottom">
-                            <span className="cyl-cta">Explore case study →</span>
-                            <div className="cyl-circles" aria-hidden="true">
-                              <span />
-                              <span />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  // Back face: blurred project visual + magnetic stripe + monospace provenance
-                  return (
-                    <div
-                      key={layerIdx}
-                      className="cyl-face cyl-face-back"
-                      style={{
-                        transform: `translateZ(${zOffset}px) rotateX(180deg)`,
-                        backfaceVisibility: 'hidden',
-                      }}
-                    >
-                      <div className="cyl-back-blur">
-                        <CardBackgroundMedia work={work} />
-                      </div>
-                      <div className="cyl-mag-stripe" />
-                      <div className="cyl-back-meta">
-                        <div className="cyl-back-line1">
-                          {work.number} · {work.category}
-                        </div>
-                        <div className="cyl-back-line2">
-                          <span>{work.attributionLine}</span>
-                          <span>•</span>
-                          <span>NOT AN AURALAB CLIENT ENGAGEMENT</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+              <button
+                type="button"
+                onClick={() => scrollToSection('works-index-heading')}
+                className="wrk-link-secondary"
+              >
+                <span>Browse indexed studies</span>
+                <ArrowRightSvg size={14} />
+              </button>
+            </div>
           </div>
         </div>
+      </section>
+
+      <section
+        id="works-3d-archive"
+        ref={archiveHostRef}
+        aria-labelledby="works-3d-heading"
+        className="works-showcase-region"
+      >
+        <h2 id="works-3d-heading" className="sr-only">
+          Featured Founder Case Studies Showcase
+        </h2>
+
+        {canUse3D ? (
+          shouldMount3D ? (
+            <Suspense fallback={<div className="works-3d-fallback-space" aria-hidden="true" />}>
+              <LazyWorks3DArchive />
+            </Suspense>
+          ) : (
+            <div className="works-3d-fallback-space" aria-hidden="true" />
+          )
+        ) : (
+          <div className="works-mobile-showcase">
+            <div className="works-mobile-showcase-head">
+              <span className="works-editorial-kicker">/ FEATURED ARCHIVE (01–07)</span>
+              <p className="works-mobile-showcase-hint">
+                Swipe or tap any case study below to inspect the full product UX story.
+              </p>
+            </div>
+
+            <div className="works-mobile-rail" role="list" aria-label="Founder work carousel">
+              {FOUNDER_WORKS.map((work, index) => (
+                <article key={work.slug} className="works-mobile-slide" role="listitem">
+                  <Link
+                    to={`/works/${work.slug}/`}
+                    className="works-mobile-card"
+                  >
+                    <div className="works-mobile-thumb">
+                      <WorkMediaVisual
+                        work={work}
+                        className="works-thumb-img"
+                        sizes="(max-width: 767px) 84vw, 420px"
+                      />
+                    </div>
+                    <div className="works-mobile-body">
+                      <div className="works-mobile-meta">
+                        <span>{work.attributionLine}</span>
+                        <span className="works-mobile-num">{work.number}</span>
+                      </div>
+                      <h3>{work.title}</h3>
+                      <p>{work.summary}</p>
+                      <span className="works-archive-cta">
+                        <span>Explore case study</span>
+                        <ArrowRightSvg size={14} />
+                      </span>
+                    </div>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="works-archive-index" aria-labelledby="works-index-heading">
+        <div className="works-archive-shell">
+          <div className="works-disclosure" role="note" aria-label="Portfolio attribution note">
+            <p>
+              <strong>A note on this portfolio:</strong> These projects represent work and
+              experience developed by the founder during previous professional roles at Microsoft,
+              Google and McKinsey &amp; Company. They are not represented as AuraLab client
+              engagements.
+            </p>
+          </div>
+
+          <div className="works-archive-head">
+            <span className="works-editorial-kicker">/ COMPLETE ARCHIVE INDEX</span>
+            <h2 id="works-index-heading" className="works-archive-h2">
+              All founder case studies
+            </h2>
+          </div>
+
+          <div className="works-archive-grid">
+            {FOUNDER_WORKS.map((work, index) => (
+              <Link key={work.slug} to={`/works/${work.slug}/`} className="works-archive-card">
+                <div className="works-archive-thumb">
+                  <WorkMediaVisual
+                    work={work}
+                    className="works-thumb-img"
+                    sizes="(max-width: 767px) 92vw, 560px"
+                  />
+                </div>
+                <div className="works-archive-card-body">
+                  <div className="works-archive-card-top">
+                    <span>{work.attributionLine}</span>
+                    <span>{work.number}</span>
+                  </div>
+                  <span className="works-archive-cat">{work.category}</span>
+                  <h3>{work.title}</h3>
+                  <p>{work.summary}</p>
+                  <span className="works-archive-cta">
+                    <span>Read case study</span>
+                    <ArrowRightSvg size={14} />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <div className="works-archive-services">
+            <p>Explore how this experience shapes AuraLab&apos;s four studio pillars today:</p>
+            <div className="works-archive-links">
+              <Link to="/services/digital-products/">
+                Digital Products <ArrowRightSvg size={14} />
+              </Link>
+              <Link to="/services/product-adoption/">
+                Product Adoption <ArrowRightSvg size={14} />
+              </Link>
+              <Link to="/services/branding-experiences/">
+                Branding Experiences <ArrowRightSvg size={14} />
+              </Link>
+              <Link to="/ai-adoption/">
+                ADOPT Methodology <ArrowRightSvg size={14} />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </main>

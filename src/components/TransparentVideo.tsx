@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface TransparentVideoProps {
   src: string;
@@ -23,8 +23,27 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || shouldLoad) return;
+
+    const loadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          loadObserver.disconnect();
+        }
+      },
+      { rootMargin: '500px 0px' }
+    );
+    loadObserver.observe(wrap);
+    return () => loadObserver.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    if (!shouldLoad) return;
     const wrap = wrapRef.current;
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -220,7 +239,7 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       video.removeEventListener('loadeddata', onLoadedData);
       video.removeEventListener('seeked', onSeeked);
     };
-  }, [src, hideBottomRightCorner, scrollProgressRef]);
+  }, [shouldLoad, src, hideBottomRightCorner, scrollProgressRef]);
 
   const isScrollControlled = Boolean(scrollProgressRef);
 
@@ -228,12 +247,12 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
     <div ref={wrapRef} className={className}>
       <video
         ref={videoRef}
-        src={src}
-        autoPlay={!isScrollControlled}
+        src={shouldLoad ? src : undefined}
+        autoPlay={shouldLoad && !isScrollControlled}
         loop={!isScrollControlled}
         muted
         playsInline
-        preload="auto"
+        preload={shouldLoad ? 'auto' : 'none'}
         crossOrigin="anonymous"
         style={{
           position: 'absolute',

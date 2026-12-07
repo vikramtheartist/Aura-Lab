@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { PHILOSOPHY_PRINCIPLES, PROCESS_STAGES } from '../data/aboutData';
 import { RippleButton } from '../components/RippleButton';
@@ -7,9 +7,6 @@ import { assetUrl } from '../utils/assetUrl';
 import './AboutPage.css';
 
 export const AboutPage: React.FC = () => {
-  useEffect(() => {
-    document.title = 'About AuraLab.Design — Product Design & AI Innovation Studio';
-  }, []);
 
   return (
     <div className="about-page">
@@ -53,22 +50,23 @@ export const AboutPage: React.FC = () => {
             {/* Section 01 — The Studio */}
             <p className="about-eyebrow">THE STUDIO BEHIND THE WORK</p>
             <h1 id="about-studio-title" className="about-identity-title">
-              <span>Designing intelligence</span>
-              <em>for human flourishing.</em>
+              <span>Founder-led design</span>
+              <em>for meaningful adoption.</em>
             </h1>
 
-            <p>AuraLab.Design is a founder-led product design and AI innovation studio.</p>
             <p>
-              We partner with ambitious teams to turn complex technology into products people
-              understand, trust and adopt.
+              AuraLab.Design is a founder-led Product Design &amp; AI Innovation Studio helping
+              ambitious companies transform complex technology into clear, useful and adopted
+              experiences.
             </p>
             <p>
-              Our work sits at the intersection of product thinking, human behaviour and
-              intelligent technology.
+              Vikram leads strategy, creative direction and high-value client engagements directly,
+              supported by a lean specialist delivery network—without bloated agency layers or
+              in-house engineering overhead.
             </p>
             <p className="about-lead-accent">
-              We believe the real measure of innovation is not what technology can do — but what
-              people are able to do with it.
+              We believe innovation only matters when people understand it, trust it and use it in
+              everyday life.
             </p>
 
             {/* Section 02 — The Founder */}
@@ -115,8 +113,8 @@ export const AboutPage: React.FC = () => {
                   <small>Product design &amp; leadership</small>
                 </div>
                 <div>
-                  <strong>US · Europe · India</strong>
-                  <small>International experience</small>
+                  <strong>Dubai · UAE · GCC · UK · Europe</strong>
+                  <small>International founder-led studio reach</small>
                 </div>
               </div>
             </div>
@@ -202,9 +200,18 @@ export const AboutPage: React.FC = () => {
               people who adopt it and the progress they make with it.
             </p>
             <p className="about-closing-prompt">Let&apos;s build what comes next.</p>
-            <div className="about-closing-cta">
-              <RippleButton to="/contact" className="btn about-btn-lime">
-                Start a conversation
+            <div className="about-closing-cta" style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>
+              <RippleButton to="/contact/" className="btn about-btn-lime">
+                Let&apos;s talk
+              </RippleButton>
+              <RippleButton to="/services/digital-products/" className="btn btn-dark">
+                Digital Products
+              </RippleButton>
+              <RippleButton to="/services/product-adoption/" className="btn btn-dark">
+                Product Adoption
+              </RippleButton>
+              <RippleButton to="/locations/dubai/" className="btn btn-dark">
+                Dubai &amp; UAE
               </RippleButton>
             </div>
           </div>

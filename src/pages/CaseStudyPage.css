@@ -14,17 +14,47 @@
   padding-inline: var(--side-padding);
 }
 
+.fc-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+.fc-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 2px;
+  color: #475569;
+}
+
 .fc-back-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 13.5px;
   font-weight: 600;
-  color: #475569;
-  margin-bottom: 24px;
+  color: #334155;
+  margin-bottom: 18px;
   transition: color 0.2s ease;
 }
 
 .fc-back-link:hover {
   color: #070e24;
+}
+
+.fc-breadcrumbs a:focus-visible,
+.fc-back-link:focus-visible,
+.fc-ext-link:focus-visible,
+.fc-more-card:focus-visible {
+  outline: 2px solid #433cf7;
+  outline-offset: 3px;
 }
 
 .fc-attribution-banner {
@@ -56,17 +86,18 @@
   flex-wrap: wrap;
   gap: 8px 12px;
   font-size: 13px;
-  color: #64748b;
+  color: #475569;
   margin-bottom: 14px;
 }
 
 .fc-h1 {
   font-family: var(--font);
   font-weight: 700;
-  font-size: clamp(38px, 4.8vw, 68px);
-  line-height: 1.02;
+  font-size: clamp(27px, 4.8vw, 68px);
+  line-height: 1.04;
   letter-spacing: -0.03em;
   color: #070e24;
+  overflow-wrap: break-word;
   margin-bottom: 16px;
 }
 
@@ -88,10 +119,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   font-size: 14px;
   font-weight: 600;
   color: #070e24;
-  padding-bottom: 3px;
+  padding: 6px 0;
   border-bottom: 1px solid rgba(7, 14, 36, 0.28);
   transition: color 0.2s ease, border-color 0.2s ease;
 }
@@ -102,6 +134,7 @@
 }
 
 .fc-hero-media {
+  position: relative;
   margin-top: clamp(32px, 5vh, 52px);
   border-radius: 26px;
   overflow: hidden;
@@ -111,7 +144,8 @@
   aspect-ratio: 16 / 9;
 }
 
-.fc-hero-media img {
+.fc-hero-media img,
+.fc-hero-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -148,7 +182,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #64748b;
+  color: #475569;
 }
 
 .fc-sec-row p {
@@ -251,7 +285,7 @@
 
 .fc-more-card p {
   font-size: 13.5px;
-  color: #64748b;
+  color: #475569;
 }
 
 @media (max-width: 767px) {

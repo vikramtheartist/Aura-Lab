@@ -1,1 +1,15 @@
 .originkit/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local backups
+backup/
+.git-backup/
+
+# macOS system files
+.DS_Store

@@ -244,16 +244,38 @@ svg {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 100;
+  z-index: 1000;
   height: var(--header);
   padding: 0 calc(var(--side-padding) - 10px);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  isolation: isolate;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
   transition:
     color 0.4s ease,
+    background 0.35s ease,
     opacity 0.3s ease,
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.scrolled:not(.footer-visible) .header {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 5, 10, 0.84) 0%,
+    rgba(4, 5, 10, 0.52) 62%,
+    rgba(4, 5, 10, 0) 100%
+  );
+}
+
+html.light-page.scrolled:not(.footer-visible) .header {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 245, 245, 0.9) 0%,
+    rgba(245, 245, 245, 0.6) 62%,
+    rgba(245, 245, 245, 0) 100%
+  );
 }
 
 html.footer-visible .header {
@@ -355,12 +377,21 @@ html.light-page .header-jp {
 
 @media (max-width: 999px) {
   .header {
-    top: 14px;
-    left: 14px;
-    right: 14px;
-    height: 68px;
-    padding: 0 12px 0 18px;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 82px;
+    padding: 14px 26px 0 32px;
     background: transparent;
+  }
+
+  html.scrolled:not(.footer-visible) .header {
+    background: linear-gradient(
+      180deg,
+      rgba(4, 5, 10, 0.84) 0%,
+      rgba(4, 5, 10, 0.5) 65%,
+      rgba(4, 5, 10, 0) 100%
+    );
   }
 
   .header-logo {
@@ -427,7 +458,7 @@ html.light-page .header-jp {
   .mobile-menu {
     position: fixed;
     inset: 0;
-    z-index: 99;
+    z-index: 999;
     background: var(--black);
     color: var(--white);
     padding: 112px 24px 36px;
@@ -450,10 +481,16 @@ html.light-page .header-jp {
   .mobile-menu-links {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 10px;
     font-weight: 700;
-    font-size: 32px;
+    font-size: 30px;
     line-height: 1.15;
+  }
+
+  .mobile-menu-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
   }
 }
 
@@ -605,6 +642,31 @@ html.footer-visible .subscr-cover-link {
 
 .subscr-cover-pill:hover .subscr-cover-arrow {
   transform: translateX(3px);
+}
+
+@media (max-width: 767px) {
+  .subscr-cover-link {
+    bottom: 14px;
+    max-width: calc(100vw - 32px);
+  }
+
+  html.footer-visible .subscr-cover-link {
+    bottom: 20px;
+  }
+
+  .subscr-cover-pill {
+    height: 46px;
+    gap: 10px;
+    padding: 0 6px 0 18px;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 12px 28px rgba(215, 255, 50, 0.22);
+  }
+
+  .subscr-cover-arrow {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 /* =========================================================
@@ -800,16 +862,36 @@ html.footer-visible .subscr-cover-link {
 .glimmer-footer-nav-wrap {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 20px 36px;
+  align-items: flex-start;
+  gap: 28px 48px;
   pointer-events: auto;
+}
+
+.glimmer-footer-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+}
+
+.glimmer-footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.glimmer-footer-col-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .glimmer-footer-nav {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 26px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .glimmer-footer-nav a {

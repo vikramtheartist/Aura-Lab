@@ -15,8 +15,18 @@ import {
   StudioArtifactPreview,
 } from '../components/AdoptionVisuals';
 import { RippleButton } from '../components/RippleButton';
+import { SeoFaqSection } from '../components/SeoFaqSection';
 import { ArrowRightSvg } from '../components/SvgIcons';
+import { AI_ADOPTION_FAQS } from '../seo/routeMeta';
 import './AiAdoptionPage.css';
+
+const ADOPT_MODEL_PILLARS = [
+  { letter: 'A', label: 'Aware', desc: 'Help people understand the value and relevance.' },
+  { letter: 'D', label: 'Desire', desc: 'Create motivation and confidence to engage.' },
+  { letter: 'O', label: 'Open', desc: 'Make the first interaction accessible and intuitive.' },
+  { letter: 'P', label: 'Proficient', desc: 'Build capability through useful experiences and guidance.' },
+  { letter: 'T', label: 'Transform', desc: 'Make adoption part of everyday behaviour and organisational progress.' },
+];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -401,6 +411,27 @@ export const AiAdoptionPage: React.FC = () => {
               );
             })}
           </div>
+
+          <div className="adopt-framework-wrap" aria-label="The ADOPT Behavioral Framework">
+            <div className="adopt-framework-head">
+              <span className="adopt-kicker">/ THE ADOPT BEHAVIORAL LENS</span>
+              <p className="adopt-framework-note">
+                The ADOPT framework powers AuraLab&apos;s{' '}
+                <Link to="/services/product-adoption/">Product Adoption</Link> practice alongside{' '}
+                <Link to="/services/digital-products/">Digital Products</Link>—applied selectively
+                where adoption, trust or behaviour change is a core product challenge.
+              </p>
+            </div>
+            <div className="adopt-framework-grid">
+              {ADOPT_MODEL_PILLARS.map((item) => (
+                <div key={item.letter} className="adopt-framework-card">
+                  <span className="adopt-framework-letter">{item.letter}</span>
+                  <h3>{item.label}</h3>
+                  <p>{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -468,16 +499,26 @@ export const AiAdoptionPage: React.FC = () => {
           </h2>
 
           <div className="adopt-closing-actions">
-            <RippleButton to="/contact" className="btn adopt-btn-lime">
-              Let&apos;s make AI adoption happen.
+            <RippleButton to="/contact/" className="btn adopt-btn-lime">
+              Let&apos;s talk
             </RippleButton>
-            <Link to="/services" className="adopt-closing-secondary">
-              <span>Explore our engagements</span>
+            <Link to="/services/product-adoption/" className="adopt-closing-secondary">
+              <span>Explore Product Adoption</span>
+              <ArrowRightSvg size={16} />
+            </Link>
+            <Link to="/services/" className="adopt-closing-secondary">
+              <span>Explore the four service pillars</span>
               <ArrowRightSvg size={16} />
             </Link>
           </div>
         </div>
       </section>
+
+      <SeoFaqSection
+        kicker="/ AI ADOPTION FAQ"
+        heading="Questions on AI adoption & ADOPT."
+        items={AI_ADOPTION_FAQS}
+      />
     </main>
   );
 };

@@ -50,3 +50,10 @@
     font-size: 16px;
   }
 }
+
+@media (max-width: 767px) {
+  :root {
+    --side-padding: clamp(20px, 5vw, 24px);
+    --vert-padding: clamp(56px, 12vw, 84px);
+  }
+}
