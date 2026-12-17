@@ -25,6 +25,11 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
 
+  const isExternalOrigin =
+    /^https?:\/\//i.test(src) &&
+    typeof window !== 'undefined' &&
+    !src.startsWith(window.location.origin);
+
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap || shouldLoad) return;
@@ -36,7 +41,7 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
           loadObserver.disconnect();
         }
       },
-      { rootMargin: '500px 0px' }
+      { rootMargin: '1000px 0px' }
     );
     loadObserver.observe(wrap);
     return () => loadObserver.disconnect();
@@ -75,69 +80,73 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       }
 
       ctx.drawImage(video, 0, 0, w, h);
-      const frame = ctx.getImageData(0, 0, w, h);
-      const data = frame.data;
+      try {
+        const frame = ctx.getImageData(0, 0, w, h);
+        const data = frame.data;
 
-      // Sample 4 corners to detect the exact background color (white, black, or solid)
-      const c1 = 0;
-      const c2 = (w - 1) * 4;
-      const c3 = (h - 1) * w * 4;
-      const c4 = ((h - 1) * w + (w - 1)) * 4;
+        // Sample 4 corners to detect the exact background color (white, black, or solid)
+        const c1 = 0;
+        const c2 = (w - 1) * 4;
+        const c3 = (h - 1) * w * 4;
+        const c4 = ((h - 1) * w + (w - 1)) * 4;
 
-      const bgR = (data[c1] + data[c2] + data[c3] + data[c4]) * 0.25;
-      const bgG = (data[c1 + 1] + data[c2 + 1] + data[c3 + 1] + data[c4 + 1]) * 0.25;
-      const bgB = (data[c1 + 2] + data[c2 + 2] + data[c3 + 2] + data[c4 + 2]) * 0.25;
+        const bgR = (data[c1] + data[c2] + data[c3] + data[c4]) * 0.25;
+        const bgG = (data[c1 + 1] + data[c2 + 1] + data[c3 + 1] + data[c4 + 1]) * 0.25;
+        const bgB = (data[c1 + 2] + data[c2 + 2] + data[c3 + 2] + data[c4 + 2]) * 0.25;
 
-      const isLightBg = bgR + bgG + bgB > 380;
-      const low = isLightBg ? 26 : 18;
-      const high = isLightBg ? 74 : 52;
-      const range = high - low;
+        const isLightBg = bgR + bgG + bgB > 380;
+        const low = isLightBg ? 26 : 18;
+        const high = isLightBg ? 74 : 52;
+        const range = high - low;
 
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
 
-        const dr = r - bgR;
-        const dg = g - bgG;
-        const db = b - bgB;
-        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          const dr = r - bgR;
+          const dg = g - bgG;
+          const db = b - bgB;
+          const dist = Math.sqrt(dr * dr + dg * dg + db * db);
 
-        if (dist <= low) {
-          data[i + 3] = 0;
-        } else if (dist < high) {
-          const t = (dist - low) / range;
-          const alpha = t * t * (3 - 2 * t);
-          data[i + 3] = Math.round(alpha * 255);
-          // Subtle defringe against light backgrounds to eliminate bright halos
-          if (isLightBg && alpha > 0.05) {
-            const inv = 1 / Math.max(alpha, 0.25);
-            data[i] = Math.max(0, Math.min(255, Math.round((r - bgR * (1 - alpha)) * inv)));
-            data[i + 1] = Math.max(0, Math.min(255, Math.round((g - bgG * (1 - alpha)) * inv)));
-            data[i + 2] = Math.max(0, Math.min(255, Math.round((b - bgB * (1 - alpha)) * inv)));
-          }
-        }
-      }
-
-      if (hideBottomRightCorner) {
-        const cutX = Math.floor(w * 0.80);
-        const cutY = Math.floor(h * 0.74);
-        for (let py = cutY; py < h; py++) {
-          for (let px = cutX; px < w; px++) {
-            const idx = (py * w + px) * 4;
-            const r = data[idx];
-            const g = data[idx + 1];
-            const b = data[idx + 2];
-            const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-            // Erase only neutral grey watermark pixels while preserving warm golden wingtips
-            if (chroma < 28) {
-              data[idx + 3] = 0;
+          if (dist <= low) {
+            data[i + 3] = 0;
+          } else if (dist < high) {
+            const t = (dist - low) / range;
+            const alpha = t * t * (3 - 2 * t);
+            data[i + 3] = Math.round(alpha * 255);
+            // Subtle defringe against light backgrounds to eliminate bright halos
+            if (isLightBg && alpha > 0.05) {
+              const inv = 1 / Math.max(alpha, 0.25);
+              data[i] = Math.max(0, Math.min(255, Math.round((r - bgR * (1 - alpha)) * inv)));
+              data[i + 1] = Math.max(0, Math.min(255, Math.round((g - bgG * (1 - alpha)) * inv)));
+              data[i + 2] = Math.max(0, Math.min(255, Math.round((b - bgB * (1 - alpha)) * inv)));
             }
           }
         }
-      }
 
-      ctx.putImageData(frame, 0, 0);
+        if (hideBottomRightCorner) {
+          const cutX = Math.floor(w * 0.80);
+          const cutY = Math.floor(h * 0.74);
+          for (let py = cutY; py < h; py++) {
+            for (let px = cutX; px < w; px++) {
+              const idx = (py * w + px) * 4;
+              const r = data[idx];
+              const g = data[idx + 1];
+              const b = data[idx + 2];
+              const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+              // Erase only neutral grey watermark pixels while preserving warm golden wingtips
+              if (chroma < 28) {
+                data[idx + 3] = 0;
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(frame, 0, 0);
+      } catch {
+        // Keep raw drawn video frame visible on #000000 background if pixel readout is restricted
+      }
       needsDraw = false;
     };
 
@@ -154,6 +163,26 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       }
     };
 
+    let primed = false;
+    const primeScrollVideo = () => {
+      if (primed || !isScrollScrub) return;
+      primed = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            video.pause();
+            needsDraw = true;
+            if (video.readyState >= 2) {
+              drawCurrentFrame();
+            }
+          })
+          .catch(() => {
+            primed = false;
+          });
+      }
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
@@ -161,6 +190,7 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
           if (!isScrollScrub) {
             video.play().catch(() => {});
           } else {
+            primeScrollVideo();
             video.pause();
             needsDraw = true;
           }
@@ -187,9 +217,10 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
           smoothedTime += (targetTime - smoothedTime) * 0.16;
           if (!video.seeking && Math.abs(video.currentTime - smoothedTime) > 0.015) {
             video.currentTime = smoothedTime;
+            needsDraw = true;
           }
         }
-        if (needsDraw && !video.seeking) {
+        if (needsDraw && !video.seeking && video.readyState >= 2) {
           drawCurrentFrame();
         }
         return;
@@ -222,6 +253,10 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
     const startPlayback = () => {
       if (isScrollScrub) {
         video.pause();
+        needsDraw = true;
+        if (video.readyState >= 2) {
+          drawCurrentFrame();
+        }
       } else {
         video.play().catch(() => {});
       }
@@ -230,7 +265,17 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
     video.addEventListener('canplay', startPlayback);
     video.addEventListener('loadeddata', onLoadedData);
     video.addEventListener('seeked', onSeeked);
-    startPlayback();
+    if (isScrollScrub) {
+      window.addEventListener('touchstart', primeScrollVideo, { passive: true });
+      window.addEventListener('pointerdown', primeScrollVideo, { passive: true });
+      window.addEventListener('scroll', primeScrollVideo, { passive: true });
+    }
+    video.load();
+    if (video.readyState >= 2) {
+      onLoadedData();
+    } else {
+      startPlayback();
+    }
 
     return () => {
       stopLoop();
@@ -238,6 +283,11 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
       video.removeEventListener('canplay', startPlayback);
       video.removeEventListener('loadeddata', onLoadedData);
       video.removeEventListener('seeked', onSeeked);
+      if (isScrollScrub) {
+        window.removeEventListener('touchstart', primeScrollVideo);
+        window.removeEventListener('pointerdown', primeScrollVideo);
+        window.removeEventListener('scroll', primeScrollVideo);
+      }
     };
   }, [shouldLoad, src, hideBottomRightCorner, scrollProgressRef]);
 
@@ -253,7 +303,7 @@ export const TransparentVideo: React.FC<TransparentVideoProps> = ({
         muted
         playsInline
         preload={shouldLoad ? 'auto' : 'none'}
-        crossOrigin="anonymous"
+        crossOrigin={isExternalOrigin ? 'anonymous' : undefined}
         style={{
           position: 'absolute',
           width: 1,

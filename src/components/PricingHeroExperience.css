@@ -406,8 +406,36 @@
 }
 
 @media (max-width: 767px) {
+  .prc-hero-h1 {
+    font-size: clamp(40px, 10vw, 48px);
+  }
+
   .prc-hero-line {
     white-space: normal;
+  }
+
+  .prc-hero-sub {
+    font-size: clamp(16.5px, calc(3.9vw + 2px), 18.5px);
+  }
+
+  .prc-finder-input {
+    font-size: 16px;
+  }
+
+  .prc-finder-chips-label {
+    font-size: 13.5px;
+  }
+
+  .prc-finder-chip {
+    font-size: 13.5px;
+  }
+
+  .prc-rec-rationale {
+    font-size: 15.5px;
+  }
+
+  .prc-rec-format {
+    font-size: 13.5px;
   }
 
   .prc-finder-badge {

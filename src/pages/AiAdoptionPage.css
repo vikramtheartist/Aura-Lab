@@ -928,6 +928,41 @@
     height: 18px;
     margin-inline: auto;
   }
+
+  .adopt-kicker,
+  .adopt-mini-label {
+    font-size: 12.5px;
+  }
+
+  .adopt-manifesto-lines {
+    font-size: 20px;
+  }
+
+  .adopt-friction-symptom {
+    font-size: 19px;
+  }
+
+  .adopt-friction-response-box p,
+  .adopt-studio-meta p,
+  .adopt-framework-note {
+    font-size: 17px;
+  }
+
+  .adopt-journey-summary {
+    font-size: 16.5px;
+  }
+
+  .adopt-framework-card p {
+    font-size: 15.5px;
+  }
+
+  .adopt-founder-lead {
+    font-size: 20px;
+  }
+
+  .adopt-founder-body p:not(.adopt-founder-lead) {
+    font-size: 17.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

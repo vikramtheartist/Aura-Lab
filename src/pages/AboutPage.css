@@ -443,6 +443,42 @@
   }
 }
 
+@media (max-width: 767px) {
+  .about-eyebrow,
+  .about-facts-label {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+  }
+
+  .about-person-card p {
+    font-size: 17px;
+  }
+
+  .about-founder-note {
+    font-size: 14px;
+  }
+
+  .about-person-links a {
+    font-size: 15.5px;
+  }
+
+  .about-copy-column p:not(.about-eyebrow):not(.about-facts-label),
+  .about-philosophy-intro,
+  .about-principle strong,
+  .about-closing-subtitle,
+  .about-closing-prompt {
+    font-size: 17.5px;
+  }
+
+  .about-fact-grid small {
+    font-size: 14px;
+  }
+
+  .about-principle small {
+    font-size: 15.5px;
+  }
+}
+
 @media (max-width: 600px) {
   .about-companies {
     flex-wrap: wrap;

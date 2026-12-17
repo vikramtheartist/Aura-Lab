@@ -449,21 +449,24 @@
   }
 
   .hero-eyebrow-row {
-    gap: 10px;
-    font-size: 10.5px;
+    display: block;
+    font-size: 12.5px;
     letter-spacing: 0.16em;
-    line-height: 1.35;
+    line-height: 1.45;
     margin-bottom: 10px;
     max-width: 100%;
   }
 
   .hero-eyebrow-bar {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
     width: 28px;
-    flex-shrink: 0;
+    height: 2px;
   }
 
   .hero-editorial-h1 {
-    font-size: clamp(36px, 9.8vw, 46px);
+    font-size: clamp(38px, calc(9.8vw + 2px), 48px);
     line-height: 0.96;
     margin-bottom: 10px;
   }
@@ -474,7 +477,7 @@
   }
 
   .hero-ideas-line {
-    font-size: clamp(21px, 5.6vw, 26px);
+    font-size: clamp(23px, calc(5.6vw + 2px), 28px);
     line-height: 1.12;
     margin-top: 6px;
     white-space: normal;
@@ -482,7 +485,7 @@
 
   .hero-editorial-sub {
     font-weight: 400;
-    font-size: clamp(14.5px, 3.85vw, 16px);
+    font-size: clamp(16.5px, calc(3.85vw + 2px), 18px);
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.88);
     max-width: 100%;
@@ -616,8 +619,8 @@
 
 @media (max-width: 767px) {
   .startups-steps-title {
-    padding: clamp(56px, 14vw, 84px) var(--side-padding) clamp(28px, 7vw, 44px);
-    text-align: left;
+    padding: 16px var(--side-padding) 16px;
+    text-align: center;
   }
 
   .startups-steps-title h2,
@@ -626,7 +629,8 @@
     line-height: 1.05;
     letter-spacing: -0.025em;
     max-width: 14ch;
-    margin-inline: 0;
+    margin-inline: auto;
+    text-align: center;
     color: #ffffff;
     opacity: 1;
     transform: none;
@@ -1010,11 +1014,11 @@
 
   .steps-backdrop-img {
     left: 50%;
-    top: calc(var(--header) * 0.55 + 25svh);
+    top: calc(var(--header) * 0.4 + 19svh);
     width: 132vw;
     max-width: 580px;
     height: auto;
-    max-height: calc(58svh - var(--header) * 0.55);
+    max-height: calc(56svh - var(--header) * 0.4);
     opacity: 0.96;
     mask-image:
       linear-gradient(to bottom, transparent 0%, black 14%, black 82%, transparent 100%),
@@ -1101,7 +1105,7 @@
   }
 
   .startups-steps ol li p {
-    font-size: clamp(13.5px, 3.6vw, 15px);
+    font-size: clamp(15.5px, calc(3.6vw + 2px), 17px);
     line-height: 1.45;
     color: rgba(245, 236, 225, 0.78);
     max-height: none !important;
@@ -1145,9 +1149,9 @@
   .steps-handoff-note {
     max-height: 0;
     margin-top: 0;
-    font-size: 12px;
-    line-height: 1.4;
-    color: rgba(245, 236, 225, 0.58);
+    font-size: 14px;
+    line-height: 1.45;
+    color: rgba(245, 236, 225, 0.62);
     opacity: 0;
     overflow: hidden;
     transform: translate3d(0, 12px, 0);
@@ -1159,7 +1163,7 @@
   }
 
   .startups-steps.active4 .steps-handoff-note {
-    max-height: 64px;
+    max-height: 84px;
     margin-top: 10px;
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -1411,14 +1415,14 @@
 
   .priorities-texts {
     width: 100%;
-    min-height: 132px;
+    min-height: 152px;
     max-width: 34ch;
     margin: 2px auto 0;
   }
 
   .priorities-texts p {
     text-align: center;
-    font-size: clamp(15px, 4.1vw, 18px);
+    font-size: clamp(17px, calc(4.1vw + 2px), 20px);
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.84);
   }
@@ -1621,5 +1625,29 @@
 @media (max-width: 767px) {
   .home-studio-grid {
     grid-template-columns: 1fr;
+  }
+
+  .home-studio-num {
+    font-size: 13px;
+  }
+
+  .home-studio-lead {
+    font-size: 18px;
+  }
+
+  .home-studio-card p {
+    font-size: 17px;
+  }
+
+  .home-studio-link {
+    font-size: 16px;
+  }
+
+  .home-studio-pill {
+    font-size: 15.5px;
+  }
+
+  .home-final-cta-sub {
+    font-size: 18px;
   }
 }

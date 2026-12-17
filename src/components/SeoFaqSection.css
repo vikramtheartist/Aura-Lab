@@ -124,3 +124,17 @@
     gap: 28px;
   }
 }
+
+@media (max-width: 767px) {
+  .seo-faq-kicker {
+    font-size: 13px;
+  }
+
+  .seo-faq-trigger {
+    font-size: 18.5px;
+  }
+
+  .seo-faq-panel p {
+    font-size: 17px;
+  }
+}

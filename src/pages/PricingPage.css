@@ -1049,6 +1049,37 @@
   .prc-drawer-footer {
     padding-inline: 20px;
   }
+
+  .prc-card-kicker,
+  .prc-section-kicker {
+    font-size: 12.5px;
+  }
+
+  .prc-card-subtitle,
+  .prc-card-highlight {
+    font-size: 16px;
+  }
+
+  .prc-flagship-positioning,
+  .prc-group-positioning {
+    font-size: 17px;
+  }
+
+  .prc-stage-list li,
+  .prc-flagship-exclusion,
+  .pricing-scope-disclaimer,
+  .prc-flagship-note {
+    font-size: 15px;
+  }
+
+  .prc-drawer-positioning,
+  .prc-drawer-section p {
+    font-size: 16.5px;
+  }
+
+  .prc-drawer-list li {
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 479px) {

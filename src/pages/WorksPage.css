@@ -789,6 +789,32 @@
   .works-archive-card-body {
     padding: 18px 18px 20px;
   }
+
+  .wrk-hero-eyebrow {
+    font-size: 13px;
+  }
+
+  .wrk-hero-h1 {
+    font-size: clamp(34px, 9.2vw, 44px);
+    line-height: 1.02;
+  }
+
+  .wrk-hero-sub {
+    font-size: 16.5px;
+  }
+
+  .works-mobile-showcase-hint,
+  .works-mobile-body p,
+  .works-disclosure p,
+  .works-archive-card p,
+  .works-archive-services p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .works-editorial-kicker {
+    font-size: 12.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

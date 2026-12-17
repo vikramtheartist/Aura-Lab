@@ -1249,4 +1249,35 @@
   .srv-sectors-grid {
     grid-template-columns: 1fr;
   }
+
+  .srv-kicker {
+    font-size: 13.5px;
+  }
+
+  .srv-section-p,
+  .srv-pillar-desc,
+  .srv-intro-lead,
+  .srv-cta-p {
+    font-size: 18px;
+  }
+
+  .srv-pillar-outcome p,
+  .srv-pillar-row-label,
+  .srv-partnership-desc,
+  .srv-partnership-outcome p,
+  .eng-card-desc,
+  .srv-pricing-p,
+  .srv-approach-step p,
+  .srv-engagement-stage p,
+  .srv-four-note,
+  .srv-cat-card__desc,
+  .srv-sectors-sub,
+  .srv-sector-card p {
+    font-size: 16.5px;
+  }
+
+  .srv-pricing-model-item span,
+  .srv-kicker-note {
+    font-size: 15px;
+  }
 }
