@@ -120,24 +120,12 @@ export const SERVICE_PILLARS: ServicePillarCard[] = [
     subtitle: 'From early ideas to exceptional digital products.',
     media: {
       type: 'video',
-      src: 'Service%201.mp4',
+      src: 'Service%202.mp4',
       alt: 'Digital Products experience design showcase',
     },
   },
   {
     index: '02 /',
-    slug: 'branding-experiences',
-    route: '/services/branding-experiences/',
-    title: 'Branding Experiences',
-    subtitle: 'Build distinctive brands people recognise, remember and trust.',
-    media: {
-      type: 'video',
-      src: 'Service%202.mp4',
-      alt: 'Branding Experiences visual identity showcase',
-    },
-  },
-  {
-    index: '03 /',
     slug: 'product-adoption',
     route: '/services/product-adoption/',
     title: 'Product Adoption',
@@ -146,6 +134,18 @@ export const SERVICE_PILLARS: ServicePillarCard[] = [
       type: 'video',
       src: 'Services%203.mp4',
       alt: 'Product Adoption and AI interaction showcase',
+    },
+  },
+  {
+    index: '03 /',
+    slug: 'branding-experiences',
+    route: '/services/branding-experiences/',
+    title: 'Branding Experiences',
+    subtitle: 'Build distinctive brands people recognise, remember and trust.',
+    media: {
+      type: 'video',
+      src: 'Service%201.mp4',
+      alt: 'Branding Experiences visual identity showcase',
     },
   },
   {
@@ -495,7 +495,7 @@ export const SERVICE_CATEGORY_DETAILS: Record<ServiceCategorySlug, ServiceCatego
       'From early ideas to exceptional digital products—defining, designing and improving SaaS, enterprise and AI experiences alongside your engineering team.',
     heroMedia: {
       type: 'video',
-      src: 'Service%201.mp4',
+      src: 'Service%202.mp4',
       alt: 'Digital Products hero showcase',
     },
     introWhite: 'From early ideas',
@@ -771,7 +771,7 @@ export const SERVICE_CATEGORY_DETAILS: Record<ServiceCategorySlug, ServiceCatego
       'Build distinctive brands people recognise, remember and trust—uniting strategic brand positioning with visual, verbal, motion and brand tooling systems.',
     heroMedia: {
       type: 'video',
-      src: 'Service%202.mp4',
+      src: 'Service%201.mp4',
       alt: 'Branding Experiences hero showcase',
     },
     introWhite: 'Build distinctive brands',

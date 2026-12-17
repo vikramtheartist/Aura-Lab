@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   AURALAB_APPROACH_STEPS,
   AURALAB_ENGAGEMENT_MODELS,
+  CALENDLY_URL,
   PRIORITIES,
 } from '../data/siteData';
 import { clamp, getLenis } from '../utils/scrollEffects';
@@ -41,6 +42,8 @@ export const HomePage: React.FC = () => {
     () => initialMedia.videoBlobUrl || undefined
   );
   const [mountScene3D, setMountScene3D] = useState(false);
+  const [stickerPeeled, setStickerPeeled] = useState(false);
+  const [isTouchSticker, setIsTouchSticker] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const heroMediaRef = useRef<HTMLDivElement>(null);
   const heroImgRef = useRef<HTMLImageElement>(null);
@@ -64,18 +67,40 @@ export const HomePage: React.FC = () => {
     const saveData = Boolean(connection?.saveData);
     const isMobileViewport = window.innerWidth < 1024;
 
+    let lastProgress = 0;
     let lastHandoff = 0;
+    const hasScrubbedHero = !(prefersReducedMotion || saveData || isMobileViewport);
 
-    // Keep fixed hero stage visible while hero unsticks; smoothly dissolve before "Every stage has a design story"
+    // Begin hero content upward scroll ~4.8s before the video ends (moving linearly with mouse scroll)
+    // and fade both content and video smoothly into the next section.
     const applyHandoffProgress = (hp: number) => {
       lastHandoff = hp;
 
-      const textExit = clamp((hp - 0.14) / 0.58, 0, 1);
+      const preText = hasScrubbedHero ? clamp((lastProgress - 0.52) / 0.48, 0, 1) : 0;
+      const preFade = hasScrubbedHero ? clamp((lastProgress - 0.62) / 0.38, 0, 1) : 0;
+      const postText = hasScrubbedHero ? clamp(hp / 0.25, 0, 1) : clamp((hp - 0.14) / 0.58, 0, 1);
+      const textExit = hasScrubbedHero
+        ? clamp(preFade * 0.85 + postText * 0.15, 0, 1)
+        : postText;
       const easedTextExit = textExit * textExit * (3 - 2 * textExit);
-      editorialEl.style.opacity = (1 - easedTextExit).toFixed(4);
-      editorialEl.style.transform = `translate3d(0, ${(-easedTextExit * 28).toFixed(2)}px, 0)`;
 
-      const mediaExit = clamp((hp - 0.12) / 0.8, 0, 1);
+      const leadTravel = hasScrubbedHero
+        ? preText * Math.max(window.innerHeight * 0.56, 420)
+        : 0;
+      const postEase = postText * postText * (3 - 2 * postText);
+      const totalY = -(leadTravel + postEase * (hasScrubbedHero ? 36 : 28));
+
+      if (textExit > 0 || leadTravel > 0) {
+        editorialEl.style.animation = 'none';
+      }
+      editorialEl.style.opacity = (1 - easedTextExit).toFixed(4);
+      editorialEl.style.transform = `translate3d(0, ${totalY.toFixed(2)}px, 0)`;
+
+      const preMedia = hasScrubbedHero ? clamp((lastProgress - 0.84) / 0.16, 0, 1) : 0;
+      const postMedia = hasScrubbedHero ? clamp(hp / 0.58, 0, 1) : clamp((hp - 0.12) / 0.8, 0, 1);
+      const mediaExit = hasScrubbedHero
+        ? clamp(preMedia * 0.55 + postMedia * 0.45, 0, 1)
+        : postMedia;
       const easedExit = mediaExit * mediaExit * (3 - 2 * mediaExit);
       const stageOpacity = 1 - easedExit;
       const stageScale = 1 + easedExit * 0.035;
@@ -125,7 +150,6 @@ export const HomePage: React.FC = () => {
     let isHeroActive = true;
     let pendingTime: number | null = null;
     let seekRafId: number | null = null;
-    let lastProgress = 0;
     let mediaAssetsCompleted = getHeroMediaState().completed;
     let videoFrameDecoded = videoEl.readyState >= 2;
     let mounted = true;
@@ -221,7 +245,7 @@ export const HomePage: React.FC = () => {
     const applyHeroProgress = (progress: number) => {
       lastProgress = progress;
 
-      // 1. Crossfade poster -> video over first 5% of scroll (only once video has a decoded frame)
+      // 1. Crossfade landing hero image -> video over first 5% of scroll (only once video has a decoded frame)
       if (videoEl.readyState >= 2) {
         const imgFade = clamp(progress / 0.05, 0, 1);
         const easedImgFade = 1 - Math.pow(1 - imgFade, 3);
@@ -229,12 +253,15 @@ export const HomePage: React.FC = () => {
         imgEl.style.visibility = easedImgFade >= 0.999 ? 'hidden' : 'visible';
       }
 
-      // 2. Scrub video smoothly across the pinned hero scroll runway (stays crisp right through the end)
+      // 2. Scrub video smoothly across the pinned hero scroll runway (finishing into the fade)
       if (videoDuration > 0 && videoEl.readyState >= 2) {
-        const videoProgress = clamp(progress / 0.96, 0, 1);
+        const videoProgress = clamp(progress / 0.98, 0, 1);
         const desiredTime = videoProgress * Math.max(0, videoDuration - 0.04);
         scheduleSeek(desiredTime);
       }
+
+      // 3. Scroll hero content upward and fade media during the final ~1-1.5s of the video
+      applyHandoffProgress(lastHandoff);
     };
 
     const st = ScrollTrigger.create({
@@ -252,8 +279,8 @@ export const HomePage: React.FC = () => {
       },
       onEnterBack: () => {
         isHeroActive = true;
-        applyHeroProgress(lastProgress);
         applyHandoffProgress(0);
+        applyHeroProgress(st.progress);
       },
     });
 
@@ -292,6 +319,10 @@ export const HomePage: React.FC = () => {
       videoEl.removeEventListener('canplaythrough', tryMarkReady);
       videoEl.removeEventListener('seeked', handleSeeked);
     };
+  }, []);
+
+  useEffect(() => {
+    setIsTouchSticker('ontouchstart' in window || navigator.maxTouchPoints > 0);
   }, []);
 
   // Lock page scroll only while preloader is actively visible on desktop
@@ -471,35 +502,44 @@ export const HomePage: React.FC = () => {
           ref={heroVideoRef}
           className="startups-hero-video"
           src={videoSrc}
-          poster={videoSrc ? assetUrl('hero-poster.jpg') : undefined}
+          poster={videoSrc ? assetUrl('1%20Hero%20.png') : undefined}
           preload={videoSrc ? 'auto' : 'none'}
           data-scrubbed=""
           muted
           playsInline
         />
-        <picture>
-          <source
-            type="image/avif"
-            srcSet={`${assetUrl('hero-poster-860.avif')} 860w, ${assetUrl('hero-poster.avif')} 1670w`}
-            sizes="100vw"
-          />
-          <source
-            type="image/webp"
-            srcSet={`${assetUrl('hero-poster-860.webp')} 860w, ${assetUrl('hero-poster.webp')} 1670w`}
-            sizes="100vw"
-          />
-          <img
-            ref={heroImgRef}
-            className="startups-hero-static"
-            src={assetUrl('hero-poster.jpg')}
-            alt="AuraLab.Design — Product Design and AI Innovation Studio visual"
-            width={1670}
-            height={941}
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-          />
-        </picture>
+        <img
+          ref={heroImgRef}
+          className="startups-hero-static"
+          src={assetUrl('1%20Hero%20.png')}
+          alt="AuraLab.Design — Product Design and AI Innovation Studio visual"
+          width={1670}
+          height={941}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
+        <div
+          className={`sticker hero-adoption-stamp-wrap${preloaderDismissed ? ' is-stamped' : ''}${stickerPeeled ? ' peeled' : ''}`}
+          aria-hidden="true"
+          onClick={() => {
+            if (isTouchSticker) {
+              setStickerPeeled((prev) => !prev);
+            }
+          }}
+        >
+          <div className="sticker-container">
+            <div className="sticker-wrapper">
+              <div className="sticker-clip">
+                <div
+                  className="sticker-front"
+                  style={{ backgroundImage: `url("${assetUrl('Adoption%20Stamp.png')}")` }}
+                />
+                <div className="sticker-back" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* 1. Hero */}
@@ -508,7 +548,7 @@ export const HomePage: React.FC = () => {
           <div className="hero-editorial-overlay">
             <div ref={heroEditorialRef} className="hero-editorial-inner">
               <div className="hero-eyebrow-row">
-                <span>PRODUCT DESIGN &amp; AI INNOVATION STUDIO</span>
+                <span>PRODUCT DESIGN &amp; AI ADOPTION STUDIO</span>
                 <span className="hero-eyebrow-bar" aria-hidden="true" />
               </div>
 
@@ -553,15 +593,6 @@ export const HomePage: React.FC = () => {
                     />
                   </svg>
                 </RippleButton>
-
-                <Link to="/works/" className="btn hero-btn-outline">
-                  <span className="hero-play-badge" aria-hidden="true">
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
-                      <path d="M2.5 1.8L8.2 5L2.5 8.2V1.8Z" />
-                    </svg>
-                  </span>
-                  <span>View selected work</span>
-                </Link>
               </div>
             </div>
           </div>
@@ -596,16 +627,14 @@ export const HomePage: React.FC = () => {
             <ol>
               {AURALAB_APPROACH_STEPS.map((step) => (
                 <li key={step.number}>
-                  <h3>
-                    {step.number} — {step.title}
-                  </h3>
+                  <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </li>
               ))}
             </ol>
 
             <div className="links">
-              <RippleButton to="/contact/" className="btn btn-restrained-outline">
+              <RippleButton href={CALENDLY_URL} external className="btn btn-restrained-outline">
                 Let&apos;s talk
               </RippleButton>
               <RippleButton to="/pricing/" className="btn btn-restrained-outline">
@@ -659,11 +688,9 @@ export const HomePage: React.FC = () => {
           <div className="home-studio-split">
             <div className="home-studio-card home-studio-card--static">
               <div>
-                <span className="home-studio-num">/ FOUNDER-LED STUDIO</span>
                 <h2
                   id="home-studio-heading"
                   className="home-studio-h2"
-                  style={{ marginTop: 14 }}
                 >
                   Senior thinking. <em>Founder-led collaboration.</em>
                 </h2>
@@ -684,8 +711,7 @@ export const HomePage: React.FC = () => {
 
             <div className="home-studio-card home-studio-card--static">
               <div>
-                <span className="home-studio-num">/ SIGNATURE DIFFERENTIATOR</span>
-                <h2 className="home-studio-h2" style={{ marginTop: 14 }}>
+                <h2 className="home-studio-h2">
                   Design is only the beginning. <em>Adoption creates impact.</em>
                 </h2>
                 <p>
@@ -707,7 +733,6 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="home-studio-head">
-            <span className="home-studio-kicker">/ ENGAGEMENT MODEL</span>
             <h2 className="home-studio-h2">
               The right expertise <em>for the challenge ahead.</em>
             </h2>
@@ -748,7 +773,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       <SeoFaqSection
-        kicker="/ STUDIO FAQ"
+        kicker=""
         heading="Questions before starting."
         items={HOME_FAQS}
       />
@@ -756,14 +781,13 @@ export const HomePage: React.FC = () => {
       {/* Final CTA */}
       <section className="home-final-cta" aria-labelledby="home-final-cta-heading">
         <div className="home-final-cta-inner">
-          <span className="home-studio-kicker">/ NEXT STEP</span>
           <h2 id="home-final-cta-heading" className="home-final-cta-h2">
             Have an ambitious idea
             <br />
             <em>or a complex challenge?</em>
           </h2>
           <p className="home-final-cta-sub">Let&apos;s turn it into an experience worth building.</p>
-          <RippleButton to="/contact/" className="btn hero-btn-lime">
+          <RippleButton href={CALENDLY_URL} external className="btn hero-btn-lime">
             <span>Let&apos;s talk</span>
             <ArrowRightSvg size={16} />
           </RippleButton>

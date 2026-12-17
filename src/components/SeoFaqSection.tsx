@@ -25,7 +25,7 @@ export const SeoFaqSection: React.FC<SeoFaqSectionProps> = ({
     >
       <div className="seo-faq-shell">
         <div className="seo-faq-head">
-          <span className="seo-faq-kicker">{kicker}</span>
+          {kicker ? <span className="seo-faq-kicker">{kicker}</span> : null}
           <h2 className="seo-faq-h2">{heading}</h2>
         </div>
 

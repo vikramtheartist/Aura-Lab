@@ -186,13 +186,13 @@ export const PricingPage: React.FC = () => {
           video.preload = 'auto';
           video.load();
         }
-        video.play().catch(() => {});
+        video.play().catch(() => { });
       };
 
       const markVideoReady = () => {
         video.classList.add('is-ready');
         if (hasUserScrolled && isNearViewport && video.paused) {
-          video.play().catch(() => {});
+          video.play().catch(() => { });
         }
       };
 
@@ -247,7 +247,7 @@ export const PricingPage: React.FC = () => {
     const markVideoReady = () => {
       video.classList.add('is-ready');
       if (video.paused) {
-        video.play().catch(() => {});
+        video.play().catch(() => { });
       }
     };
 
@@ -264,7 +264,7 @@ export const PricingPage: React.FC = () => {
       video.load();
     }
 
-    video.play().catch(() => {});
+    video.play().catch(() => { });
 
     return () => {
       video.pause();
@@ -328,9 +328,8 @@ export const PricingPage: React.FC = () => {
             >
               {coreStandardPackages.length > 0 && (
                 <div
-                  className={`prc-cards-grid ${
-                    isSingleCoreView ? 'prc-cards-grid--single' : 'prc-cards-grid--core'
-                  }`}
+                  className={`prc-cards-grid ${isSingleCoreView ? 'prc-cards-grid--single' : 'prc-cards-grid--core'
+                    }`}
                 >
                   {coreStandardPackages.map((pkg) => (
                     <PricingCard

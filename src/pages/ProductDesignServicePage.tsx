@@ -115,66 +115,6 @@ export const ProductDesignServicePage: React.FC = () => {
         </div>
       </section>
 
-      <section className="seo-section seo-section-alt" aria-labelledby="pd-work-title">
-        <div className="seo-shell">
-          <div className="seo-section-head">
-            <span className="seo-kicker">/ PROVEN PERSPECTIVE</span>
-            <h2 id="pd-work-title" className="seo-h2">
-              Selected founder case studies &amp; related services.
-            </h2>
-            <p className="seo-body-copy">
-              Inspect how structured product thinking and UX clarity solve high-stakes enterprise
-              challenges—or pair core product design with specialized AI UX.
-            </p>
-          </div>
-
-          <div className="seo-related-grid">
-            <Link to="/works/data-security/" className="seo-related-link">
-              <div>
-                <strong>Data Security UX (Google)</strong>
-                <p style={{ marginTop: 8 }}>
-                  <span>
-                    Clarifying multi-cloud security posture and risk workflows for technical teams.
-                  </span>
-                </p>
-              </div>
-              <span className="seo-related-cta">
-                Read case study <ArrowRightSvg size={14} />
-              </span>
-            </Link>
-
-            <Link to="/works/communication-plans/" className="seo-related-link">
-              <div>
-                <strong>Communication Plans (Microsoft)</strong>
-                <p style={{ marginTop: 8 }}>
-                  <span>
-                    Unified enterprise campaign planning and aggregate analytics across Microsoft 365.
-                  </span>
-                </p>
-              </div>
-              <span className="seo-related-cta">
-                Read case study <ArrowRightSvg size={14} />
-              </span>
-            </Link>
-
-            <Link to="/services/product-adoption/" className="seo-related-link">
-              <div>
-                <strong>Product Adoption (ADOPT)</strong>
-                <p style={{ marginTop: 8 }}>
-                  <span>
-                    Turn product capability into everyday value through AI copilot UX and
-                    behavioural adoption systems.
-                  </span>
-                </p>
-              </div>
-              <span className="seo-related-cta">
-                Explore Product Adoption <ArrowRightSvg size={14} />
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <SeoFaqSection
         kicker="/ PRODUCT DESIGN FAQ"
         heading="Questions about product design engagements."

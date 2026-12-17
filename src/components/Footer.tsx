@@ -134,7 +134,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="glimmer-footer-bottom">
-          <span>© 2026 AURALAB.DESIGN · PRODUCT DESIGN &amp; AI INNOVATION STUDIO</span>
+          <span>© 2026 AURALAB.DESIGN · PRODUCT DESIGN &amp; AI ADOPTION STUDIO</span>
           <span>DUBAI · UAE · GCC · UK · EUROPE · WORLDWIDE</span>
         </div>
       </div>

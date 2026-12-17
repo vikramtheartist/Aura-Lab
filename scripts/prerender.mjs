@@ -43,13 +43,7 @@ const ROUTE_ENTRY_MAP = [
   {
     match: (r) => r === '/works/',
     entry: 'src/pages/WorksPage.tsx',
-    lcpPreload: {
-      type: 'image/avif',
-      imageSrcSet: '/aura-cards-poster-480.avif 480w, /aura-cards-poster.avif 640w',
-      imageSizes: '(max-width: 767px) 100vw, 78vw',
-    },
   },
-  { match: (r) => r.startsWith('/works/'), entry: 'src/pages/CaseStudyPage.tsx' },
   { match: (r) => r === '/about/', entry: 'src/pages/AboutPage.tsx' },
   { match: (r) => r === '/ai-adoption/', entry: 'src/pages/AiAdoptionPage.tsx' },
   { match: (r) => r === '/locations/dubai/', entry: 'src/pages/DubaiLocationPage.tsx' },

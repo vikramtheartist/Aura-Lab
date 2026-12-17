@@ -77,7 +77,7 @@ export function startHeroMediaPreload(): Promise<HeroMediaLoadState> {
     return inflightPromise;
   }
 
-  const posterSrc = assetUrl('hero-poster.jpg');
+  const posterSrc = assetUrl('1%20Hero%20.png');
 
   inflightPromise = preloadPoster(posterSrc).then(() => {
     state.posterReady = true;

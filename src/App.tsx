@@ -14,7 +14,6 @@ import { AiProductDesignServicePage } from './pages/AiProductDesignServicePage';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
 import { PricingPage } from './pages/PricingPage';
 import { WorksPage } from './pages/WorksPage';
-import { CaseStudyPage } from './pages/CaseStudyPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { AiAdoptionPage } from './pages/AiAdoptionPage';
@@ -47,7 +46,6 @@ export const AppRoutes: React.FC = () => {
       <Route path="/services/:slug" element={<ServiceDetailPage />} />
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/works" element={<WorksPage />} />
-      <Route path="/works/:slug" element={<CaseStudyPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/ai-adoption" element={<AiAdoptionPage />} />
       <Route path="/locations/dubai" element={<DubaiLocationPage />} />

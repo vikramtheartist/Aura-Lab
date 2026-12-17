@@ -23,17 +23,58 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 22px;
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.52s ease;
+}
+
+.hero-preloader.is-awaiting .hero-preloader-inner {
+  animation: heroPreloaderBreathe 1.8s ease-in-out infinite;
+}
+
+.hero-preloader.is-done .hero-preloader-inner {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  filter: blur(4px);
+}
+
+.hero-preloader-tagline {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.45em;
+  row-gap: 0.2em;
+  font-family: var(--font);
+  font-size: clamp(11px, 0.85vw, 13px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.hero-preloader-word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.hero-preloader-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(-115%, 0, 0);
+  will-change: transform, opacity;
+  animation: heroPreloaderWordSlideIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-preloader-stage {
   width: clamp(32px, 6vw, 56px);
   max-width: 100%;
   transition: transform 0.6s ease, opacity 0.6s ease;
-}
-
-.hero-preloader.is-awaiting .hero-preloader-stage {
-  animation: heroPreloaderBreathe 1.8s ease-in-out infinite;
 }
 
 @keyframes heroPreloaderBreathe {
@@ -288,12 +329,28 @@
   }
 }
 
+@keyframes heroPreloaderWordSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-preloader {
     transition: opacity 0.25s ease, visibility 0.25s ease;
   }
-  .hero-preloader-stage * {
+  .hero-preloader-stage *,
+  .hero-preloader-word {
     animation: none !important;
+  }
+  .hero-preloader-word {
+    opacity: 1;
+    transform: none;
   }
   .hero-preloader-stage .a-fill {
     opacity: 1;

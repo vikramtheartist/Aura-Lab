@@ -115,61 +115,6 @@ export const AiProductDesignServicePage: React.FC = () => {
         </div>
       </section>
 
-      <section className="seo-section seo-section-alt" aria-labelledby="ai-pd-evidence">
-        <div className="seo-shell">
-          <div className="seo-section-head">
-            <span className="seo-kicker">/ FOUNDER AI EXPERIENCE</span>
-            <h2 id="ai-pd-evidence" className="seo-h2">
-              Grounded in enterprise AI &amp; Copilot UX.
-            </h2>
-          </div>
-
-          <div className="seo-related-grid">
-            <Link to="/works/driving-copilot-adoption/" className="seo-related-link">
-              <div>
-                <strong>Driving Copilot Adoption (Microsoft)</strong>
-                <p style={{ marginTop: 8 }}>
-                  <span>
-                    The behavioral ADOPT playbook behind AuraLab’s human-centered AI approach.
-                  </span>
-                </p>
-              </div>
-              <span className="seo-related-cta">
-                View case study <ArrowRightSvg size={14} />
-              </span>
-            </Link>
-
-            <Link to="/works/ai-powered-helpdesk/" className="seo-related-link">
-              <div>
-                <strong>AI-Powered Help-desk (McKinsey)</strong>
-                <p style={{ marginTop: 8 }}>
-                  <span>
-                    Predictive self-service guidance with transparent escalation and user control.
-                  </span>
-                </p>
-              </div>
-              <span className="seo-related-cta">
-                View case study <ArrowRightSvg size={14} />
-              </span>
-            </Link>
-
-            <Link to="/works/notification-experience-design/" className="seo-related-link">
-              <div>
-                <strong>Notification XD Playbook (Microsoft)</strong>
-                <p style={{ marginTop: 8 }}>
-                  <span>
-                    Proactive, high-signal system recommendations timed to earn user attention.
-                  </span>
-                </p>
-              </div>
-              <span className="seo-related-cta">
-                View case study <ArrowRightSvg size={14} />
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <SeoFaqSection
         kicker="/ AI UX FAQ"
         heading="Questions about AI product design."

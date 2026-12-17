@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { FOUNDER_WORKS } from '../../data/founderWorksData';
 import { WorkMediaVisual } from './WorkMediaVisual';
 
@@ -8,7 +7,7 @@ const THICKNESS_LAYERS = [-1.47, -0.73, 0, 0.73, 1.47];
 export const Works3DArchive: React.FC = () => {
   const cardCount = FOUNDER_WORKS.length;
   const trackRef = useRef<HTMLDivElement>(null);
-  const cardsRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const cardsRefs = useRef<(HTMLDivElement | null)[]>([]);
   const frameId = useRef<number>(0);
 
   const progress = useRef<number>(0);
@@ -239,13 +238,11 @@ export const Works3DArchive: React.FC = () => {
             }}
           >
             {FOUNDER_WORKS.map((work, i) => (
-              <Link
+              <div
                 key={work.slug}
                 ref={(el) => {
                   cardsRefs.current[i] = el;
                 }}
-                to={`/works/${work.slug}/`}
-                aria-label={`${work.title} — ${work.attributionLine}. Open case study`}
                 className="cyl-card-root"
                 style={{
                   width: `${metrics.cardW}px`,
@@ -323,7 +320,6 @@ export const Works3DArchive: React.FC = () => {
                           </div>
 
                           <div className="cyl-front-bottom">
-                            <span className="cyl-cta">Explore case study →</span>
                             <div className="cyl-circles" aria-hidden="true">
                               <span />
                               <span />
@@ -361,7 +357,7 @@ export const Works3DArchive: React.FC = () => {
                     </div>
                   );
                 })}
-              </Link>
+              </div>
             ))}
           </div>
         </div>

@@ -20,8 +20,8 @@ export const FOOTER_LINK_GROUPS = [
     links: [
       { label: 'Services Overview', path: '/services/' },
       { label: 'Digital Products', path: '/services/digital-products/' },
-      { label: 'Branding Experiences', path: '/services/branding-experiences/' },
       { label: 'Product Adoption', path: '/services/product-adoption/' },
+      { label: 'Branding Experiences', path: '/services/branding-experiences/' },
       { label: 'Digital Marketing', path: '/services/digital-marketing/' },
       { label: 'Pricing & Scopes', path: '/pricing/' },
     ],
@@ -146,12 +146,12 @@ export const PRIORITIES = [
     text: 'From product strategy to launch, we design useful, intuitive digital experiences built around real user needs.',
   },
   {
-    title: 'Branding Experiences',
-    text: 'We shape distinctive brand strategies and identity systems that create recognition, consistency and trust.',
-  },
-  {
     title: 'Product Adoption',
     text: 'We bridge the gap between product capability and everyday use through behavioural insight and experience design.',
+  },
+  {
+    title: 'Branding Experiences',
+    text: 'We shape distinctive brand strategies and identity systems that create recognition, consistency and trust.',
   },
   {
     title: 'Digital Marketing',

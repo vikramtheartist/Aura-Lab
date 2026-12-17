@@ -27,8 +27,6 @@ const loadPricingPage = () =>
   import('../pages/PricingPage').then((m) => ({ default: m.PricingPage }));
 const loadWorksPage = () =>
   import('../pages/WorksPage').then((m) => ({ default: m.WorksPage }));
-const loadCaseStudyPage = () =>
-  import('../pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage }));
 const loadAboutPage = () =>
   import('../pages/AboutPage').then((m) => ({ default: m.AboutPage }));
 const loadAiAdoptionPage = () =>
@@ -46,7 +44,6 @@ const AiProductDesignServicePage = lazy(loadAiProductDesignServicePage);
 const ServiceDetailPage = lazy(loadServiceDetailPage);
 const PricingPage = lazy(loadPricingPage);
 const WorksPage = lazy(loadWorksPage);
-const CaseStudyPage = lazy(loadCaseStudyPage);
 const AboutPage = lazy(loadAboutPage);
 const AiAdoptionPage = lazy(loadAiAdoptionPage);
 const DubaiLocationPage = lazy(loadDubaiLocationPage);
@@ -80,8 +77,6 @@ export async function preloadRouteForPath(pathname: string): Promise<void> {
     await loadPricingPage();
   } else if (norm === '/works/') {
     await loadWorksPage();
-  } else if (norm.startsWith('/works/')) {
-    await loadCaseStudyPage();
   } else if (norm === '/about/') {
     await loadAboutPage();
   } else if (norm === '/ai-adoption/') {
@@ -131,7 +126,6 @@ export const ClientAppShell: React.FC<{ scrollToTopNode: React.ReactNode }> = ({
           <Route path="/services/:slug" element={<ServiceDetailPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/works" element={<WorksPage />} />
-          <Route path="/works/:slug" element={<CaseStudyPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/ai-adoption" element={<AiAdoptionPage />} />
           <Route path="/locations/dubai" element={<DubaiLocationPage />} />

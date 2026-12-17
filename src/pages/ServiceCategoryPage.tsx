@@ -8,7 +8,6 @@ import { RefSplitText } from '../components/services/RefSplitText';
 import { RefScrollBlurReveal } from '../components/services/RefScrollBlurReveal';
 import { RefMediaRenderer } from '../components/services/RefMediaRenderer';
 import { RefStickyShowcase } from '../components/services/RefStickyShowcase';
-import { RefIndustriesCarousel } from '../components/services/RefIndustriesCarousel';
 import { RefTestimonialSection } from '../components/services/RefTestimonialSection';
 import '../styles/refServices.css';
 
@@ -163,19 +162,7 @@ export const ServiceCategoryPage: React.FC<ServiceCategoryPageProps> = ({ slug }
           </section>
         ) : null}
 
-        {/* 4. Curated Works Carousel */}
-        <RefIndustriesCarousel
-          industryIds={data.industries}
-          relevantWorkSlugs={data.relevantWorkSlugs}
-          headingWhite={data.industriesHeadingWhite}
-          headingMuted={data.industriesHeadingMuted}
-          asideDescription={data.industriesDescription}
-          showImpactCta
-          ctaHref={data.impactCtaHref}
-          ctaLabel={data.impactCtaLabel}
-        />
-
-        {/* 5. Studio Leadership Statement */}
+        {/* 4. Studio Leadership Statement */}
         <RefTestimonialSection data={data.quote} />
 
         {/* 6. Focused Engagement CTA */}

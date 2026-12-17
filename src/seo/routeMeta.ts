@@ -549,41 +549,11 @@ export function getRouteSeoMeta(pathname: string): RouteSeoMeta {
               '@type': 'ListItem',
               position: idx + 1,
               name: w.title,
-              url: canonicalUrlFor(`/works/${w.slug}/`),
             })),
           },
         },
       ],
     };
-  }
-
-  if (norm.startsWith('/works/')) {
-    const slug = norm.replace(/^\/works\//, '').replace(/\/$/, '');
-    const work = FOUNDER_WORKS.find((w) => w.slug === slug);
-    if (work) {
-      return {
-        title: `${work.title} (${work.organisation}) — Case Study | AuraLab.Design`,
-        description: `${work.summary} (${work.attributionLine}).`,
-        canonicalPath: `/works/${work.slug}/`,
-        ogType: 'article',
-        breadcrumbs: [
-          { name: 'Home', path: '/' },
-          { name: 'Works', path: '/works/' },
-          { name: work.title, path: `/works/${work.slug}/` },
-        ],
-        schemas: [
-          {
-            '@type': 'CreativeWork',
-            name: work.title,
-            headline: work.title,
-            description: work.summary,
-            about: work.category,
-            author: { '@id': `${SITE_URL}/#founder` },
-            url: canonicalUrlFor(`/works/${work.slug}/`),
-          },
-        ],
-      };
-    }
   }
 
   if (norm === '/pricing/') {
@@ -639,7 +609,6 @@ export const INDEXABLE_CANONICAL_PATHS: string[] = [
   '/locations/dubai/',
   '/about/',
   '/works/',
-  ...FOUNDER_WORKS.map((w) => `/works/${w.slug}/`),
   '/pricing/',
   '/contact/',
 ];

@@ -1,13 +1,11 @@
 import React from 'react';
 import {
   SERVICES_CAPABILITIES_PHASES,
-  SERVICES_INDUSTRIES_ORDER,
   SERVICES_STUDIO_QUOTE,
 } from '../../data/servicesCatalogData';
 import { RefScrollBlurReveal } from './RefScrollBlurReveal';
 import { RefServicePillarsShowcase } from './RefServicePillarsShowcase';
 import { RefStickyShowcase } from './RefStickyShowcase';
-import { RefIndustriesCarousel } from './RefIndustriesCarousel';
 import { RefTestimonialSection } from './RefTestimonialSection';
 import '../../styles/refServices.css';
 
@@ -32,13 +30,6 @@ export const ServicesPostHeroContent: React.FC = () => {
 
         <RefStickyShowcase phases={SERVICES_CAPABILITIES_PHASES} mode="capabilities" />
       </section>
-
-      {/* Selected Work Carousel */}
-      <RefIndustriesCarousel
-        industryIds={SERVICES_INDUSTRIES_ORDER}
-        headingWhite="Experience built around real challenges."
-        headingMuted="Product and adoption work across enterprise AI, platforms and complex workflows."
-      />
 
       {/* Studio Leadership Statement */}
       <RefTestimonialSection data={SERVICES_STUDIO_QUOTE} />

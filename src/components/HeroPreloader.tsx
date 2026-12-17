@@ -7,6 +7,8 @@ interface HeroPreloaderProps {
   onDismissed?: () => void;
 }
 
+const TAGLINE_WORDS = ['DESIGN', 'TO', 'IMPROVE', 'WORLD'];
+
 let hasShownThisSession = false;
 
 /**
@@ -134,6 +136,19 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
             </g>
           </svg>
         </div>
+
+        <p className="hero-preloader-tagline" aria-label="Design to improve world">
+          {TAGLINE_WORDS.map((word, idx) => (
+            <span key={word} className="hero-preloader-word-clip" aria-hidden="true">
+              <span
+                className="hero-preloader-word"
+                style={{ animationDelay: `${1.5 + idx * 0.28}s` }}
+              >
+                {word}
+              </span>
+            </span>
+          ))}
+        </p>
       </div>
     </div>
   );
