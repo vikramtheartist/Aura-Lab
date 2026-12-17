@@ -123,6 +123,7 @@ const CapabilityIconSvg: React.FC<{
 export const ServiceShowcaseSection: React.FC = () => {
   const benefitsRef = useRef<HTMLElement>(null);
   const skaterStageRef = useRef<HTMLDivElement>(null);
+  const cardsRunwayRef = useRef<HTMLDivElement>(null);
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
   const totalCards = BENEFIT_CARDS.length;
 
@@ -205,9 +206,11 @@ export const ServiceShowcaseSection: React.FC = () => {
     const onScroll = () => {
       const scrollTop = window.scrollY || window.pageYOffset;
       const winH = window.innerHeight;
-      const rect = benEl.getBoundingClientRect();
+      const isMobile = window.innerWidth <= 767;
+      const runwayEl = isMobile && cardsRunwayRef.current ? cardsRunwayRef.current : benEl;
+      const rect = runwayEl.getBoundingClientRect();
       const elTop = scrollTop + rect.top;
-      const denom = Math.max(1, benEl.offsetHeight - winH);
+      const denom = Math.max(1, runwayEl.offsetHeight - winH);
       const p = ((scrollTop - elTop) / denom) * totalCards;
       const overall = p <= 0 ? 0 : p < totalCards ? p / totalCards : 1;
       const trainProgress = clamp((p - 0.1) / (totalCards - 0.1), 0, 1);
@@ -275,12 +278,12 @@ export const ServiceShowcaseSection: React.FC = () => {
               <source
                 type="image/avif"
                 srcSet={`${assetUrl('sunflower-astronaut-480.avif')} 480w, ${assetUrl('sunflower-astronaut.avif')} 1024w`}
-                sizes="(max-width: 767px) 42vw, 28vw"
+                sizes="(max-width: 767px) 78vw, 28vw"
               />
               <source
                 type="image/webp"
                 srcSet={`${assetUrl('sunflower-astronaut-480.webp')} 480w, ${assetUrl('sunflower-astronaut.webp')} 1024w`}
-                sizes="(max-width: 767px) 42vw, 28vw"
+                sizes="(max-width: 767px) 78vw, 28vw"
               />
               <img
                 src={assetUrl('Sunflower%20Astronaut.png')}
@@ -305,9 +308,8 @@ export const ServiceShowcaseSection: React.FC = () => {
             Big ambitions deserve thoughtful design.
           </p>
           <p className="startups-benefits-desc">
-            From shaping your first idea to scaling established digital experiences, AuraLab
-            partners with ambitious teams to turn business challenges into meaningful products,
-            distinctive brands and experiences built for what&apos;s next.
+            From first ideas to established products, we turn business challenges into meaningful
+            digital experiences.
           </p>
           <div className="service-progress-indicator" aria-live="polite">
             <span>{String(activeServiceIdx + 1).padStart(2, '0')}</span>
@@ -316,49 +318,59 @@ export const ServiceShowcaseSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="startups-benefits-cards">
-          {BENEFIT_CARDS.map((card, idx) => (
-            <article
-              key={card.id}
-              className={`benefit-card ${card.id}`}
-              style={{
-                background: card.bg,
-                border: card.border,
-                color: card.color,
-                boxShadow: `0 28px 80px rgba(0, 0, 0, 0.52), 0 0 42px ${card.glow}`,
-                ['--angle' as string]: `${card.angle}deg`,
-                ['--yOffset' as string]: `${(idx % 2 === 0 ? -1 : 1) * 18}px`,
-                ['--cardIdx' as string]: idx,
-                zIndex: idx + 1,
-              }}
-            >
-              <div className="stage-card-header">
-                <div className="stage-card-badge">
-                  <StageIconSvg motif={card.motif} />
-                </div>
-                <span className="stage-card-label">{card.stage}</span>
-              </div>
+        <div ref={cardsRunwayRef} className="startups-benefits-cards-runway">
+          <div className="startups-benefits-cards-pin">
+            <div className="service-progress-indicator service-progress-indicator--mobile" aria-live="polite">
+              <span>{String(activeServiceIdx + 1).padStart(2, '0')}</span>
+              <span className="service-progress-sep">/</span>
+              <span className="service-progress-total">{String(totalCards).padStart(2, '0')}</span>
+            </div>
 
-              <div className="stage-card-ruler" aria-hidden="true" />
+            <div className="startups-benefits-cards">
+              {BENEFIT_CARDS.map((card, idx) => (
+                <article
+                  key={card.id}
+                  className={`benefit-card ${card.id}`}
+                  style={{
+                    background: card.bg,
+                    border: card.border,
+                    color: card.color,
+                    boxShadow: `0 28px 80px rgba(0, 0, 0, 0.52), 0 0 42px ${card.glow}`,
+                    ['--angle' as string]: `${card.angle}deg`,
+                    ['--yOffset' as string]: `${(idx % 2 === 0 ? -1 : 1) * 18}px`,
+                    ['--cardIdx' as string]: idx,
+                    zIndex: idx + 1,
+                  }}
+                >
+                  <div className="stage-card-header">
+                    <div className="stage-card-badge">
+                      <StageIconSvg motif={card.motif} />
+                    </div>
+                    <span className="stage-card-label">{card.stage}</span>
+                  </div>
 
-              <h3 className="stage-card-headline">
-                {card.headlineLine1}
-                <br />
-                <em className="stage-card-emphasis">{card.headlineLine2}</em>
-              </h3>
+                  <div className="stage-card-ruler" aria-hidden="true" />
 
-              <ul className="stage-card-capabilities">
-                {card.capabilities.map((cap) => (
-                  <li key={cap.label} className="stage-card-cap-row">
-                    <span className="stage-card-cap-icon">
-                      <CapabilityIconSvg icon={cap.icon} />
-                    </span>
-                    <span>{cap.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
+                  <h3 className="stage-card-headline">
+                    {card.headlineLine1}
+                    <br />
+                    <em className="stage-card-emphasis">{card.headlineLine2}</em>
+                  </h3>
+
+                  <ul className="stage-card-capabilities">
+                    {card.capabilities.map((cap) => (
+                      <li key={cap.label} className="stage-card-cap-row">
+                        <span className="stage-card-cap-icon">
+                          <CapabilityIconSvg icon={cap.icon} />
+                        </span>
+                        <span>{cap.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -145,6 +145,15 @@
   display: block;
 }
 
+.startups-benefits-cards-runway,
+.startups-benefits-cards-pin {
+  display: contents;
+}
+
+.service-progress-indicator--mobile {
+  display: none;
+}
+
 .startups-benefits-cards {
   position: absolute;
   inset: 0;
@@ -297,38 +306,86 @@
 
 @media (max-width: 767px) {
   .startups-benefits {
-    height: 310svh;
-    padding: 0;
+    height: auto;
+    padding: clamp(52px, 11vw, 76px) var(--side-padding) 0;
     background: var(--black);
   }
 
   .startups-benefits-sticky {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    padding: calc(var(--header) + 10px) var(--side-padding) clamp(76px, 12.5svh, 96px);
+    position: relative;
+    top: auto;
+    height: auto;
+    padding: 0;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     gap: 12px;
-    overflow: hidden;
+    overflow: visible;
+  }
+
+  .startups-benefits-head {
+    order: 1;
+    padding: 0;
+    opacity: 1 !important;
+    transform: none !important;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  .startups-benefits-head .service-progress-indicator {
+    display: none;
+  }
+
+  .startups-benefits-head h2 {
+    font-size: clamp(32px, 9vw, 44px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+    max-width: 12.5ch;
+  }
+
+  .startups-benefits-line {
+    display: inline;
+    white-space: normal;
+  }
+
+  .startups-benefits-line+.startups-benefits-line::before {
+    content: ' ';
+  }
+
+  .startups-benefits-lead {
+    font-size: clamp(16px, 4.3vw, 18.5px);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+
+  .startups-benefits-desc {
+    margin-top: 8px;
+    font-size: clamp(14px, 3.7vw, 15.5px);
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 40ch;
   }
 
   .startups-benefits-rocket {
-    position: absolute;
-    top: calc(var(--header) - 4px);
-    right: -12px;
+    order: 2;
+    position: relative;
+    top: auto;
+    right: auto;
     left: auto;
-    width: min(38vw, 152px);
-    opacity: 0.36;
+    width: min(78vw, 320px);
+    opacity: 1;
     transform: none;
     z-index: 1;
-    margin: 0;
+    margin: 0 auto -56px;
   }
 
   .startups-benefits-skater {
-    max-height: 22svh;
+    width: 100%;
+    height: auto;
+    max-height: min(46svh, 360px);
+    object-fit: contain;
     animation: astronautIceGlideMobile 7.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   }
 
@@ -344,61 +401,47 @@
     }
   }
 
-  .startups-benefits-head {
-    padding: 0;
-    opacity: 1 !important;
-    transform: none !important;
-    flex-shrink: 0;
-    z-index: 2;
+  .startups-benefits-cards-runway {
+    order: 3;
+    display: block;
+    position: relative;
+    height: 290svh;
+    margin: 0 calc(var(--side-padding) * -1);
+    padding: 0 var(--side-padding);
   }
 
-  .startups-benefits-head h2 {
-    font-size: clamp(28px, 8.2vw, 40px);
-    line-height: 1.03;
-    letter-spacing: -0.025em;
-    margin-bottom: 8px;
-    max-width: 12.5ch;
+  .startups-benefits-cards-pin {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: calc(var(--header) - 8px) 0 88px;
+    overflow: hidden;
   }
 
-  .startups-benefits-line {
-    display: inline;
-    white-space: normal;
-  }
-
-  .startups-benefits-line+.startups-benefits-line::before {
-    content: ' ';
-  }
-
-  .startups-benefits-lead {
-    font-size: clamp(14.5px, 3.8vw, 16.5px);
-    line-height: 1.38;
-    max-width: 28ch;
-  }
-
-  .startups-benefits-desc {
-    margin-top: 6px;
-    font-size: clamp(12.5px, 3.2vw, 13.5px);
-    line-height: 1.42;
-    color: rgba(255, 255, 255, 0.72);
-    max-width: 40ch;
-  }
-
-  .service-progress-indicator {
-    margin-top: 8px;
-    font-size: 12.5px;
-    padding: 4px 10px;
+  .service-progress-indicator--mobile {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 0;
+    font-size: 13px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   .startups-benefits-cards {
     position: relative;
     inset: auto;
-    flex: 1;
-    min-height: clamp(275px, 44svh, 370px);
+    flex: 0 0 auto;
+    min-height: clamp(320px, 46svh, 390px);
+    max-height: none;
+    height: auto;
     width: 100%;
-    overflow: hidden;
+    overflow: visible;
     pointer-events: auto;
   }
 
@@ -411,14 +454,15 @@
     inset: 0 auto auto 0;
     width: 100%;
     height: auto;
-    min-height: 100%;
+    min-height: clamp(320px, 46svh, 390px);
     border-radius: 22px;
-    padding: clamp(16px, 4.4vw, 22px);
-    gap: 9px;
+    padding: clamp(20px, 5.2vw, 24px);
+    gap: 10px;
     --x: 0px;
     --arc-y: 0px;
     overflow: hidden;
     isolation: isolate;
+    box-shadow: none !important;
   }
 
   .benefit-card::before {
@@ -451,18 +495,18 @@
   }
 
   .stage-card-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
   }
 
   .stage-card-label {
-    font-size: 11.5px;
+    font-size: 12px;
     letter-spacing: 0.12em;
   }
 
   .stage-card-headline {
-    font-size: clamp(23px, 6.4vw, 31px);
+    font-size: clamp(26px, 7.2vw, 34px);
     line-height: 1.04;
   }
 
@@ -471,8 +515,8 @@
   .benefit-card.card2 .stage-card-cap-row,
   .benefit-card.card3 .stage-card-cap-row,
   .benefit-card.card4 .stage-card-cap-row {
-    padding: 7px 0;
-    font-size: 13.5px;
+    padding: 8px 0;
+    font-size: 14.5px;
     gap: 10px;
   }
 }
@@ -521,6 +565,15 @@
 
   .startups-benefits-skater {
     animation: none;
+  }
+
+  .startups-benefits-cards-runway,
+  .startups-benefits-cards-pin {
+    display: contents;
+  }
+
+  .service-progress-indicator--mobile {
+    display: none;
   }
 
   .startups-benefits-cards {

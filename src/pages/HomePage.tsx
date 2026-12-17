@@ -51,7 +51,9 @@ export const HomePage: React.FC = () => {
   const heroEditorialRef = useRef<HTMLDivElement>(null);
   const stepsTitleRef = useRef<HTMLElement>(null);
   const stepsRef = useRef<HTMLElement>(null);
+  const stepsContentRef = useRef<HTMLDivElement>(null);
   const stepsScrollProgressRef = useRef<number>(0);
+  const stepsBoundsRef = useRef<{ top: number; denom: number }>({ top: 0, denom: 1 });
   const prioritiesRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export const HomePage: React.FC = () => {
 
     let lastProgress = 0;
     let lastHandoff = 0;
-    const hasScrubbedHero = !(prefersReducedMotion || saveData || isMobileViewport);
+    const hasScrubbedHero = !(prefersReducedMotion || saveData);
 
     // Begin hero content upward scroll ~4.8s before the video ends (moving linearly with mouse scroll)
     // and fade both content and video smoothly into the next section.
@@ -113,7 +115,7 @@ export const HomePage: React.FC = () => {
           : `blur(${(easedExit * 6).toFixed(2)}px) brightness(${(1 - easedExit * 0.45).toFixed(3)})`;
     };
 
-    if (prefersReducedMotion || saveData || isMobileViewport) {
+    if (prefersReducedMotion || saveData) {
       videoEl.preload = 'none';
       videoEl.pause();
       setHeroPreloadProgress(1);
@@ -165,12 +167,12 @@ export const HomePage: React.FC = () => {
       }
     };
 
-    // Safety fallback so an offline/stalled connection never permanently traps the visitor
+    // Safety fallback so an offline/stalled or iOS-throttled connection never permanently traps the visitor
     const fallbackTimer = window.setTimeout(() => {
       if (!mounted) return;
       mediaAssetsCompleted = true;
       setHeroVideoReady(true);
-    }, 18000);
+    }, isMobileViewport ? 7500 : 18000);
 
     const unsubscribeMedia = subscribeHeroMedia((mediaState) => {
       if (!mounted) return;
@@ -241,6 +243,28 @@ export const HomePage: React.FC = () => {
     videoEl.addEventListener('canplay', tryMarkReady);
     videoEl.addEventListener('canplaythrough', tryMarkReady);
     videoEl.addEventListener('seeked', handleSeeked);
+
+    let mobilePrimed = false;
+    const primeMobileVideo = () => {
+      if (mobilePrimed || !isMobileViewport || !mounted) return;
+      mobilePrimed = true;
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            videoEl.pause();
+            if (videoDuration > 0 && lastProgress > 0) {
+              applyHeroProgress(lastProgress);
+            }
+            tryMarkReady();
+          })
+          .catch(() => {});
+      }
+    };
+    if (isMobileViewport) {
+      window.addEventListener('touchstart', primeMobileVideo, { once: true, passive: true });
+      window.addEventListener('scroll', primeMobileVideo, { once: true, passive: true });
+    }
 
     const applyHeroProgress = (progress: number) => {
       lastProgress = progress;
@@ -313,6 +337,10 @@ export const HomePage: React.FC = () => {
       handoffSt.kill();
       window.clearTimeout(fallbackTimer);
       if (seekRafId !== null) cancelAnimationFrame(seekRafId);
+      if (isMobileViewport) {
+        window.removeEventListener('touchstart', primeMobileVideo);
+        window.removeEventListener('scroll', primeMobileVideo);
+      }
       videoEl.removeEventListener('loadedmetadata', handleLoadedMetadata);
       videoEl.removeEventListener('loadeddata', handleLoadedData);
       videoEl.removeEventListener('canplay', tryMarkReady);
@@ -325,21 +353,18 @@ export const HomePage: React.FC = () => {
     setIsTouchSticker('ontouchstart' in window || navigator.maxTouchPoints > 0);
   }, []);
 
-  // Lock page scroll only while preloader is actively visible on desktop
+  // Lock page scroll while preloader is actively visible on desktop and mobile
   useEffect(() => {
     const html = document.documentElement;
     const lenis = getLenis();
-    const isDesktop = window.innerWidth >= 1024;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isDesktop && !prefersReduced && !preloaderDismissed) {
+    if (!prefersReduced && !preloaderDismissed) {
       html.style.overflow = 'hidden';
       lenis?.stop();
     } else {
       html.style.overflow = '';
       lenis?.start();
-      if (isDesktop) {
-        ScrollTrigger.refresh();
-      }
+      ScrollTrigger.refresh();
     }
     return () => {
       html.style.overflow = '';
@@ -415,6 +440,7 @@ export const HomePage: React.FC = () => {
       if (stepsEl) {
         stepsTop = scrollTop + stepsEl.getBoundingClientRect().top;
         stepsDenom = Math.max(1, stepsEl.offsetHeight - winH * 0.5);
+        stepsBoundsRef.current = { top: stepsTop, denom: stepsDenom };
       }
       const prioEl = prioritiesRef.current;
       if (prioEl) {
@@ -465,6 +491,20 @@ export const HomePage: React.FC = () => {
         prioEl.classList.toggle('active4', p >= 3.2);
         prioEl.classList.toggle('done', p >= 4);
       }
+
+      // 3. Hide floating "Let's get on a call" CTA on mobile while inside the Services Pillars showcase
+      if (window.innerWidth < 768) {
+        const pillarsEl = document.getElementById('services-pillars');
+        const winH = window.innerHeight || 900;
+        const hideCallBtn = Boolean(
+          pillarsEl &&
+            pillarsEl.getBoundingClientRect().top < winH * 0.8 &&
+            pillarsEl.getBoundingClientRect().bottom > winH * 0.25
+        );
+        document.documentElement.classList.toggle('hide-floating-call-mobile', hideCallBtn);
+      } else {
+        document.documentElement.classList.remove('hide-floating-call-mobile');
+      }
     };
 
     const onScroll = () => {
@@ -486,6 +526,50 @@ export const HomePage: React.FC = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      document.documentElement.classList.remove('hide-floating-call-mobile');
+    };
+  }, []);
+
+  // Support horizontal touch-swipe on the mobile steps track while retaining vertical scroll scrub
+  useEffect(() => {
+    const contentEl = stepsContentRef.current;
+    if (!contentEl) return;
+
+    let startX = 0;
+    let startY = 0;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth >= 768 || e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (window.innerWidth >= 768 || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.15) return;
+
+      const { top, denom } = stepsBoundsRef.current;
+      const scrollTop = window.scrollY || window.pageYOffset;
+      const currentP = clamp(((scrollTop - top) / denom) * 5, 0, 5);
+      const currentIdx = clamp(Math.round(currentP) - 1, 0, 3);
+      const targetIdx = clamp(currentIdx + (dx < 0 ? 1 : -1), 0, 3);
+      const targetY = top + ((targetIdx + 1) / 5) * denom;
+
+      const lenis = getLenis();
+      if (lenis) {
+        lenis.scrollTo(targetY, { duration: 0.7 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    };
+
+    contentEl.addEventListener('touchstart', onTouchStart, { passive: true });
+    contentEl.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      contentEl.removeEventListener('touchstart', onTouchStart);
+      contentEl.removeEventListener('touchend', onTouchEnd);
     };
   }, []);
 
@@ -558,8 +642,7 @@ export const HomePage: React.FC = () => {
               </h1>
 
               <p className="hero-editorial-sub">
-                We transform ambitious ideas into exceptional digital products, distinctive brands
-                and intelligent experiences through the power of strategy, creativity and design.
+                We turn ambitious ideas into exceptional products, brands and digital experiences.
               </p>
 
               <div className="hero-editorial-actions">
@@ -567,12 +650,34 @@ export const HomePage: React.FC = () => {
                   type="button"
                   className="btn hero-btn-lime"
                   onClick={() => {
-                    const lenis = getLenis();
                     const target = document.getElementById('services-pillars');
-                    if (lenis && target) {
+                    if (!target) return;
+                    const lenis = getLenis();
+
+                    if (window.innerWidth < 768) {
+                      document.documentElement.style.overflow = '';
+                      lenis?.start();
+                      lenis?.resize();
+
+                      const calcTop = () =>
+                        Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top) + 4);
+
+                      window.scrollTo({ top: calcTop(), behavior: 'smooth' });
+
+                      window.setTimeout(() => {
+                        const rectTop = target.getBoundingClientRect().top;
+                        if (Math.abs(rectTop) > 16) {
+                          window.scrollTo({ top: calcTop(), behavior: 'auto' });
+                        }
+                      }, 850);
+                      return;
+                    }
+
+                    if (lenis) {
+                      lenis.resize();
                       lenis.scrollTo(target, { duration: 1.1 });
                     } else {
-                      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
                   }}
                 >
@@ -623,7 +728,7 @@ export const HomePage: React.FC = () => {
             </Suspense>
           ) : null}
 
-          <div className="steps-content">
+          <div ref={stepsContentRef} className="steps-content">
             <ol>
               {AURALAB_APPROACH_STEPS.map((step) => (
                 <li key={step.number}>

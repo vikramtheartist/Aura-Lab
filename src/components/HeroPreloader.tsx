@@ -29,10 +29,7 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
       onDismissedRef.current?.();
       return;
     }
-    if (
-      window.innerWidth < 1024 ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       hasShownThisSession = true;
       setTimerDone(true);
       setUnmounted(true);

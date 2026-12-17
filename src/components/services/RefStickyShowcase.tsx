@@ -59,24 +59,40 @@ export const RefStickyShowcase: React.FC<RefStickyShowcaseProps> = ({ phases, mo
     setOpenKey((prev) => (prev === key ? null : key));
   };
 
+  const getMediaKey = (media: StickyPhase['media']) =>
+    `${media.type}|${media.src}|${media.mobileSrc ?? ''}|${media.objectFit ?? ''}|${media.objectPosition ?? ''}`;
+
+  const uniqueMediaLayers: { key: string; media: StickyPhase['media'] }[] = [];
+  const seenMediaKeys = new Set<string>();
+  phases.forEach((phase) => {
+    const k = getMediaKey(phase.media);
+    if (!seenMediaKeys.has(k)) {
+      seenMediaKeys.add(k);
+      uniqueMediaLayers.push({ key: k, media: phase.media });
+    }
+  });
+
+  const activePhase = phases[activeIndex] ?? phases[0];
+  const activeMediaKey = activePhase ? getMediaKey(activePhase.media) : '';
+
   return (
     <div className="ref-gallery-vertical">
       <div className="ref-gallery-vertical__grid">
-        {/* Desktop sticky left media */}
+        {/* Sticky background media (left column on desktop, full-bleed sticky background on mobile) */}
         <div className="ref-gallery-vertical__sticky-col">
           <div className="ref-gallery-vertical__media-frame ref-radius-media">
-            {phases.map((phase, idx) => (
+            {uniqueMediaLayers.map((layer) => (
               <div
-                key={`${phase.number}-${phase.title}`}
-                className={`ref-gallery-vertical__video-layer${idx === activeIndex ? ' is-active' : ''}`}
+                key={layer.key}
+                className={`ref-gallery-vertical__video-layer${layer.key === activeMediaKey ? ' is-active' : ''}`}
               >
-                <RefMediaRenderer media={phase.media} />
+                <RefMediaRenderer media={layer.media} />
               </div>
             ))}
           </div>
         </div>
 
-        {/* Right scrolling phases (mobile stacks as full-bleed cards) */}
+        {/* Scrolling 01 -> 04 phases */}
         <div className="ref-gallery-vertical__phases">
           {phases.map((phase, pIdx) => (
             <div
@@ -86,15 +102,6 @@ export const RefStickyShowcase: React.FC<RefStickyShowcaseProps> = ({ phases, mo
               }}
               className="ref-gallery-vertical__phase"
             >
-              <div className="ref-gallery-vertical__mobile-bg">
-                <RefMediaRenderer
-                  media={{
-                    ...phase.media,
-                    src: phase.media.mobileSrc ?? phase.media.src,
-                  }}
-                />
-              </div>
-
               <RefScrollBlurReveal className="ref-gallery-vertical__phase-content" maxBlur={10}>
                 <div className="ref-gallery-vertical__phase-num">{phase.number}</div>
                 <h3 className="ref-h2-c ref-gallery-vertical__phase-title">{phase.title}</h3>

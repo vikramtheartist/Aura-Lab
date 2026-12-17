@@ -363,9 +363,12 @@
   }
 }
 
-@media (max-width: 1023px) {
-  .hero-preloader {
-    display: none;
-    animation: none;
+@media (max-width: 767px) {
+  .hero-preloader-stage {
+    width: clamp(44px, 12vw, 56px);
+  }
+  .hero-preloader-tagline {
+    font-size: 11px;
+    letter-spacing: 0.18em;
   }
 }
