@@ -1014,7 +1014,7 @@
 
   .steps-backdrop-img {
     left: 50%;
-    top: calc(var(--header) * 0.4 + 19svh);
+    top: calc(var(--header) * 0.4 + 19svh + 26px);
     width: 132vw;
     max-width: 580px;
     height: auto;
